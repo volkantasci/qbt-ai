@@ -1,0 +1,2437 @@
+{
+  "commands": [
+    {
+      "args": [],
+      "confirmation": "never",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai config path"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/ConfigPath"
+      },
+      "path": "config path",
+      "selectors": false,
+      "summary": "Print where the config file is"
+    },
+    {
+      "args": [
+        {
+          "description": "Profile name",
+          "name": "profile",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "always",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai config remove seedbox --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "config remove",
+      "selectors": false,
+      "summary": "Delete a connection profile"
+    },
+    {
+      "args": [
+        {
+          "description": "Profile name, for example `home`",
+          "name": "profile",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "Writes the values of the global connection flags (--url, --api-key, --api-key-file, --username, --password, --password-file, --insecure, --timeout) into the named profile. Flags that are not given keep their stored value. Prefer --api-key-file or --password-file: the profile then stores the path, not the secret. The first profile created becomes the default. The file is written with mode 0600.",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai config set home --url http://localhost:8080 --api-key-file ~/.config/qbt-ai/home.key",
+        "qbt-ai config set seedbox --url https://box.example.com/qbt --username admin --password-file /run/secrets/qbt --default"
+      ],
+      "flags": [
+        {
+          "description": "Make this the default profile",
+          "name": "--default",
+          "type": "bool"
+        },
+        {
+          "description": "Remove stored credentials from the profile before applying the given ones",
+          "name": "--clear-credentials",
+          "type": "bool"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "config set",
+      "selectors": false,
+      "summary": "Create or update a connection profile"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Never prints a credential. `effective` is the connection that would be used right now, after applying flags, QBT_AI_* environment variables, and the selected profile. It does not contact the server; use `status` to test the connection.",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai config show"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/ConfigInfo"
+      },
+      "path": "config show",
+      "selectors": false,
+      "summary": "Show the profiles and the connection the current settings resolve to, with secrets redacted"
+    },
+    {
+      "args": [
+        {
+          "description": "Profile name",
+          "name": "profile",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai config use seedbox"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "config use",
+      "selectors": false,
+      "summary": "Set the default profile"
+    },
+    {
+      "args": [
+        {
+          "description": "Command path or group to describe, for example `torrent add`",
+          "name": "command",
+          "repeatable": true,
+          "required": false
+        }
+      ],
+      "confirmation": "never",
+      "description": "With no arguments, prints the whole interface. With a command path (for example `schema torrent add`) or a group (`schema torrent`), prints only those commands and the definitions they reference. With --summary, prints only command paths and one-line summaries. This command needs no connection and no configuration.",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai schema --summary",
+        "qbt-ai schema torrent add",
+        "qbt-ai schema torrent"
+      ],
+      "flags": [
+        {
+          "description": "Only command paths and one-line summaries",
+          "name": "--summary",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/SchemaDoc"
+      },
+      "output_note": "With --summary the document is a SchemaSummary (see definitions) instead.",
+      "path": "schema",
+      "selectors": false,
+      "summary": "Describe commands, flags, output schemas, and error codes as JSON"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Run this first. Success means the URL and credentials work. A failure is reported with the code `config_error`, `unreachable`, `auth_failed`, or `forbidden`, and a hint that says what to fix.",
+      "endpoints": [
+        "app/version",
+        "app/webapiVersion",
+        "sync/maindata"
+      ],
+      "examples": [
+        "qbt-ai status",
+        "qbt-ai status --profile seedbox"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Status"
+      },
+      "path": "status",
+      "selectors": false,
+      "summary": "Check that qBittorrent is reachable and authenticated, and summarize what it is doing"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "endpoints": [
+        "torrents/count",
+        "torrents/info"
+      ],
+      "examples": [
+        "qbt-ai torrent count",
+        "qbt-ai torrent count --filter errored"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentCount"
+      },
+      "path": "torrent count",
+      "selectors": true,
+      "summary": "Count torrents, optionally only those matching selectors"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "With no selector, lists every torrent. Returns at most --limit torrents (default 50); `total` is the number that match, so `offset + count < total` means there are more pages. Use --fields to keep the output small: `--fields hash,name,state,progress` is enough for most decisions. Field names for --fields and --sort are the property names of the Torrent definition.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/categories",
+        "torrents/tags"
+      ],
+      "examples": [
+        "qbt-ai torrent list --fields hash,name,state,progress",
+        "qbt-ai torrent list --filter downloading --sort dl_speed --reverse --limit 10",
+        "qbt-ai torrent list --category movies --sort added_at --reverse",
+        "qbt-ai torrent list --filter errored --fields hash,name,state,tracker"
+      ],
+      "flags": [
+        {
+          "default": "added_at",
+          "description": "Field to sort by (any Torrent property except tags)",
+          "name": "--sort",
+          "type": "string"
+        },
+        {
+          "description": "Sort in descending order",
+          "name": "--reverse",
+          "type": "bool"
+        },
+        {
+          "default": "50",
+          "description": "Maximum number of torrents to return; 0 means no limit",
+          "name": "--limit",
+          "type": "int"
+        },
+        {
+          "description": "Number of matching torrents to skip",
+          "name": "--offset",
+          "type": "int"
+        },
+        {
+          "description": "Comma-separated Torrent properties to include (default: all)",
+          "name": "--fields",
+          "type": "list"
+        },
+        {
+          "description": "Only private (true) or only public (false) torrents",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--private",
+          "type": "string"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentList"
+      },
+      "output_note": "With --fields, each element of `torrents` has only the requested properties of Torrent, in the requested order.",
+      "path": "torrent list",
+      "selectors": true,
+      "summary": "List torrents with filtering, sorting, pagination, and field selection"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Everything `torrent list` reports plus average speeds, swarm totals, piece counts, and the tracker list with each tracker's status and message. This is the command for diagnosing a torrent that is not progressing. It makes two extra requests per torrent, so select narrowly.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/properties",
+        "torrents/trackers"
+      ],
+      "examples": [
+        "qbt-ai torrent show 8c2127",
+        "qbt-ai torrent show --filter errored"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentDetails"
+      },
+      "path": "torrent show",
+      "selectors": true,
+      "summary": "Show full detail for the selected torrents, including their trackers"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Reports the tool itself, not the server. For the qBittorrent version use `status`.",
+      "endpoints": [],
+      "examples": [
+        "qbt-ai version"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": true,
+      "output": {
+        "$ref": "#/definitions/VersionInfo"
+      },
+      "path": "version",
+      "selectors": false,
+      "summary": "Print the qbt-ai version"
+    }
+  ],
+  "contract_version": 1,
+  "conventions": [
+    "Every command writes exactly one JSON object to stdout. Logs and warnings go to stderr.",
+    "A document has an `error` key if and only if the command failed; the exit code equals error_codes[].exit_code for error.code.",
+    "Sizes are integer bytes. Speeds and speed limits are integer bytes per second.",
+    "Durations are integer seconds in fields ending in `_seconds`.",
+    "Points in time are RFC 3339 UTC strings in fields ending in `_at`.",
+    "`progress` and other fractions are numbers from 0 to 1.",
+    "null means unknown, not applicable, or unlimited. qBittorrent's sentinel numbers (-1, -2, 8640000) never appear.",
+    "Lists are always arrays, including when empty or single-element.",
+    "Mutating commands accept --yes and --dry-run. --dry-run sends nothing and returns the same document with dry_run=true.",
+    "Without the --yes it needs, a command changes nothing and fails with confirmation_required; error.details lists what would be affected."
+  ],
+  "definitions": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "description": "Stable identifier of the operation, for example category.create.",
+          "type": "string"
+        },
+        "changes": {
+          "description": "For settings: each key with its old and new value.",
+          "items": {
+            "$ref": "#/definitions/Change"
+          },
+          "type": "array"
+        },
+        "count": {
+          "description": "Number of objects affected.",
+          "type": "integer"
+        },
+        "dry_run": {
+          "description": "True when --dry-run was given and nothing was sent to the server.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Names, paths, or ids of the objects affected.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {},
+          "description": "The change that was requested.",
+          "type": "object"
+        },
+        "result": {
+          "additionalProperties": {},
+          "description": "Data produced by the operation, when there is any.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "action",
+        "dry_run",
+        "count",
+        "items"
+      ],
+      "type": "object"
+    },
+    "Arg": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "repeatable": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "required",
+        "repeatable",
+        "description"
+      ],
+      "type": "object"
+    },
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "Value before the change; null when unknown."
+        },
+        "key": {
+          "type": "string"
+        },
+        "to": {
+          "description": "Value after the change."
+        }
+      },
+      "required": [
+        "key",
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "CodeInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "description": "What an agent should do when it sees this code.",
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "exit_code": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code",
+        "exit_code",
+        "description",
+        "action"
+      ],
+      "type": "object"
+    },
+    "CommandDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "items": {
+            "$ref": "#/definitions/Arg"
+          },
+          "type": "array"
+        },
+        "confirmation": {
+          "description": "When --yes is required: never; bulk (only when torrents are selected by something other than hashes); always.",
+          "enum": [
+            "never",
+            "bulk",
+            "always"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "endpoints": {
+          "description": "WebUI API endpoints the command calls.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "examples": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "flags": {
+          "items": {
+            "$ref": "#/definitions/FlagDoc"
+          },
+          "type": "array"
+        },
+        "min_version": {
+          "description": "Oldest qBittorrent release the command works on.",
+          "type": "string"
+        },
+        "mutating": {
+          "description": "True when the command changes server or config state; such commands accept --yes and --dry-run.",
+          "type": "boolean"
+        },
+        "offline": {
+          "description": "True when the command never contacts the server.",
+          "type": "boolean"
+        },
+        "output": {
+          "additionalProperties": {},
+          "description": "JSON Schema of the success document.",
+          "type": "object"
+        },
+        "output_note": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "selectors": {
+          "description": "True when the command takes the shared torrent selectors listed at the top level.",
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "summary",
+        "args",
+        "flags",
+        "selectors",
+        "mutating",
+        "confirmation",
+        "min_version",
+        "endpoints",
+        "offline",
+        "output",
+        "examples"
+      ],
+      "type": "object"
+    },
+    "CommandSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "enum": [
+            "never",
+            "bulk",
+            "always"
+          ],
+          "type": "string"
+        },
+        "mutating": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "summary",
+        "mutating",
+        "confirmation"
+      ],
+      "type": "object"
+    },
+    "ConfigInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "config_exists": {
+          "type": "boolean"
+        },
+        "config_path": {
+          "type": "string"
+        },
+        "default_profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/EffectiveConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null when the configuration is incomplete; problem then says why."
+        },
+        "problem": {
+          "description": "Why no connection can be made with the current configuration; null when it is complete.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "problem_hint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profiles": {
+          "items": {
+            "$ref": "#/definitions/ProfileInfo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "config_path",
+        "config_exists",
+        "default_profile",
+        "profiles",
+        "effective",
+        "problem",
+        "problem_hint"
+      ],
+      "type": "object"
+    },
+    "ConfigPath": {
+      "additionalProperties": false,
+      "properties": {
+        "config_exists": {
+          "type": "boolean"
+        },
+        "config_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "config_path",
+        "config_exists"
+      ],
+      "type": "object"
+    },
+    "EffectiveConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "auth_method": {
+          "enum": [
+            "api_key",
+            "password",
+            "none"
+          ],
+          "type": "string"
+        },
+        "insecure": {
+          "type": "boolean"
+        },
+        "profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Where each setting came from: flag, env, profile, or default.",
+          "type": "object"
+        },
+        "timeout_seconds": {
+          "type": "integer"
+        },
+        "url": {
+          "type": "string"
+        },
+        "username": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "profile",
+        "url",
+        "auth_method",
+        "username",
+        "insecure",
+        "timeout_seconds",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "Error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": {},
+          "type": "object"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "hint"
+      ],
+      "type": "object"
+    },
+    "ErrorDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "type": "object"
+    },
+    "FlagDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "description": "Default value as text; absent when the default is empty or false.",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "enum": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "env": {
+          "description": "Environment variable that sets the same option.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "description": "bool, string, int, float, or list (repeatable or comma-separated).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "description"
+      ],
+      "type": "object"
+    },
+    "ProfileInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "api_key": {
+          "description": "Always \"<redacted>\" when set; null when not set.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "api_key_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "auth_method": {
+          "enum": [
+            "api_key",
+            "password",
+            "none"
+          ],
+          "type": "string"
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "insecure": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "description": "Always \"<redacted>\" when set; null when not set.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "password_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeout_seconds": {
+          "description": "null means the default of 30.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "username": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "auth_method",
+        "username",
+        "api_key",
+        "api_key_file",
+        "password",
+        "password_file",
+        "insecure",
+        "timeout_seconds",
+        "default"
+      ],
+      "type": "object"
+    },
+    "SchemaDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "items": {
+            "$ref": "#/definitions/CommandDoc"
+          },
+          "type": "array"
+        },
+        "contract_version": {
+          "description": "Changes only when an output field is renamed, removed, or changes type.",
+          "type": "integer"
+        },
+        "conventions": {
+          "description": "The rules every command's output follows.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "definitions": {
+          "additionalProperties": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "error_codes": {
+          "items": {
+            "$ref": "#/definitions/CodeInfo"
+          },
+          "type": "array"
+        },
+        "error_schema": {
+          "additionalProperties": {},
+          "description": "JSON Schema of the failure document.",
+          "type": "object"
+        },
+        "global_flags": {
+          "items": {
+            "$ref": "#/definitions/FlagDoc"
+          },
+          "type": "array"
+        },
+        "selectors": {
+          "description": "Accepted by every command whose selectors field is true.",
+          "items": {
+            "$ref": "#/definitions/SelectorDoc"
+          },
+          "type": "array"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "version",
+        "contract_version",
+        "conventions",
+        "global_flags",
+        "selectors",
+        "error_codes",
+        "error_schema",
+        "commands",
+        "definitions"
+      ],
+      "type": "object"
+    },
+    "SchemaSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "commands": {
+          "items": {
+            "$ref": "#/definitions/CommandSummary"
+          },
+          "type": "array"
+        },
+        "contract_version": {
+          "type": "integer"
+        },
+        "next": {
+          "description": "How to get the details of one command.",
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "version",
+        "contract_version",
+        "commands",
+        "next"
+      ],
+      "type": "object"
+    },
+    "SelectorDoc": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "enum": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "selector": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "selector",
+        "description"
+      ],
+      "type": "object"
+    },
+    "Status": {
+      "additionalProperties": false,
+      "properties": {
+        "alt_speed_enabled": {
+          "type": "boolean"
+        },
+        "app_version": {
+          "description": "qBittorrent version, for example 5.3.0.",
+          "type": "string"
+        },
+        "auth_method": {
+          "enum": [
+            "api_key",
+            "password",
+            "none"
+          ],
+          "type": "string"
+        },
+        "authenticated": {
+          "description": "Always true in a success document.",
+          "type": "boolean"
+        },
+        "connection_status": {
+          "description": "firewalled means no incoming connections; downloads still work but more slowly.",
+          "enum": [
+            "connected",
+            "firewalled",
+            "disconnected"
+          ],
+          "type": "string"
+        },
+        "dht_nodes": {
+          "type": "integer"
+        },
+        "dl_limit": {
+          "description": "Global download limit currently in force, bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dl_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "free_space": {
+          "description": "Bytes free on the default save path's disk.",
+          "type": "integer"
+        },
+        "profile": {
+          "description": "Config profile in use; null when the connection came from flags or environment only.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "queueing_enabled": {
+          "type": "boolean"
+        },
+        "reachable": {
+          "description": "Always true in a success document; failures are reported as errors.",
+          "type": "boolean"
+        },
+        "session_paused": {
+          "description": "null on servers older than 5.3.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "torrent_count": {
+          "type": "integer"
+        },
+        "up_limit": {
+          "description": "Global upload limit currently in force, bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "up_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "url": {
+          "type": "string"
+        },
+        "webapi_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reachable",
+        "authenticated",
+        "profile",
+        "url",
+        "auth_method",
+        "app_version",
+        "webapi_version",
+        "connection_status",
+        "dht_nodes",
+        "dl_speed",
+        "up_speed",
+        "dl_limit",
+        "up_limit",
+        "alt_speed_enabled",
+        "session_paused",
+        "queueing_enabled",
+        "free_space",
+        "torrent_count"
+      ],
+      "type": "object"
+    },
+    "Torrent": {
+      "additionalProperties": false,
+      "properties": {
+        "added_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "amount_left": {
+          "description": "Bytes still to download.",
+          "type": "integer"
+        },
+        "auto_tmm": {
+          "description": "Automatic torrent management: the category decides the save path.",
+          "type": "boolean"
+        },
+        "availability": {
+          "description": "Distributed copies available; null when not applicable (complete or stopped).",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Empty string when uncategorized.",
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "completed": {
+          "description": "Bytes completed.",
+          "type": "integer"
+        },
+        "completed_at": {
+          "description": "null while incomplete.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_path": {
+          "description": "Path of the torrent's file or root folder.",
+          "type": "string"
+        },
+        "dl_limit": {
+          "description": "Per-torrent download limit in bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dl_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "download_path": {
+          "description": "Separate path for incomplete data; null when not used.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloaded": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "downloaded_session": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "effective_inactive_seeding_time_limit_seconds": {
+          "description": "Inactive seeding time limit in force; null means none.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "effective_ratio_limit": {
+          "description": "Ratio limit in force after applying global settings; null means none.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "effective_seeding_time_limit_seconds": {
+          "description": "Seeding time limit in force; null means none.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "eta_seconds": {
+          "description": "null when there is no estimate (not downloading, or stalled).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "first_last_piece_priority": {
+          "type": "boolean"
+        },
+        "force_start": {
+          "type": "boolean"
+        },
+        "has_metadata": {
+          "description": "False while a magnet link is still resolving.",
+          "type": "boolean"
+        },
+        "hash": {
+          "description": "Torrent identifier used by every command: the v1 info hash, or the truncated v2 hash for v2-only torrents.",
+          "type": "string"
+        },
+        "inactive_seeding_time_limit_mode": {
+          "enum": [
+            "global",
+            "unlimited",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "inactive_seeding_time_limit_seconds": {
+          "description": "Custom inactive seeding time limit; null unless the mode is custom.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "infohash_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "infohash_v2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_activity_at": {
+          "description": "Last time a chunk was transferred.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "magnet_uri": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "num_complete": {
+          "description": "Seeds in the swarm as reported by trackers; null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_incomplete": {
+          "description": "Leechers in the swarm as reported by trackers; null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_leechs": {
+          "description": "Leechers connected.",
+          "type": "integer"
+        },
+        "num_seeds": {
+          "description": "Seeds connected.",
+          "type": "integer"
+        },
+        "popularity": {
+          "type": "number"
+        },
+        "private": {
+          "description": "null until metadata is available.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "progress": {
+          "description": "0 to 1.",
+          "type": "number"
+        },
+        "queue_position": {
+          "description": "Position in the download queue starting at 1; null when queueing is off or the torrent is not queued.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ratio": {
+          "description": "Uploaded divided by downloaded; null when undefined.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ratio_limit": {
+          "description": "Custom ratio limit; null unless ratio_limit_mode is custom.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ratio_limit_mode": {
+          "enum": [
+            "global",
+            "unlimited",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "reannounce_in_seconds": {
+          "description": "Time until the next tracker announce; null when none is scheduled.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "root_path": {
+          "description": "Root folder for multi-file torrents; null for single-file torrents.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "save_path": {
+          "type": "string"
+        },
+        "seeding_time_limit_mode": {
+          "enum": [
+            "global",
+            "unlimited",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "seeding_time_limit_seconds": {
+          "description": "Custom seeding time limit; null unless seeding_time_limit_mode is custom.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seeding_time_seconds": {
+          "type": "integer"
+        },
+        "seen_complete_at": {
+          "description": "Last time a complete copy was seen in the swarm; null if never.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sequential_download": {
+          "type": "boolean"
+        },
+        "share_limit_action": {
+          "description": "What happens when a share limit is reached: default, stop, remove, remove_with_content, enable_super_seeding. null on servers older than 5.1.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "Bytes selected for download.",
+          "type": "integer"
+        },
+        "state": {
+          "description": "qBittorrent state name: error, missingFiles, uploading, stoppedUP, queuedUP, stalledUP, checkingUP, forcedUP, downloading, metaDL, forcedMetaDL, stoppedDL, queuedDL, stalledDL, checkingDL, forcedDL, checkingResumeData, moving, unknown.",
+          "type": "string"
+        },
+        "super_seeding": {
+          "type": "boolean"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "time_active_seconds": {
+          "type": "integer"
+        },
+        "total_size": {
+          "description": "Bytes of all files, including skipped ones.",
+          "type": "integer"
+        },
+        "tracker": {
+          "description": "First working tracker; null when none is working.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trackers_count": {
+          "type": "integer"
+        },
+        "up_limit": {
+          "description": "Per-torrent upload limit in bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "up_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "uploaded": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "uploaded_session": {
+          "description": "Bytes.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hash",
+        "infohash_v1",
+        "infohash_v2",
+        "name",
+        "state",
+        "progress",
+        "size",
+        "total_size",
+        "downloaded",
+        "uploaded",
+        "downloaded_session",
+        "uploaded_session",
+        "amount_left",
+        "completed",
+        "dl_speed",
+        "up_speed",
+        "eta_seconds",
+        "ratio",
+        "popularity",
+        "category",
+        "tags",
+        "save_path",
+        "download_path",
+        "content_path",
+        "root_path",
+        "added_at",
+        "completed_at",
+        "last_activity_at",
+        "seen_complete_at",
+        "tracker",
+        "trackers_count",
+        "num_seeds",
+        "num_leechs",
+        "num_complete",
+        "num_incomplete",
+        "availability",
+        "dl_limit",
+        "up_limit",
+        "ratio_limit",
+        "ratio_limit_mode",
+        "seeding_time_limit_seconds",
+        "seeding_time_limit_mode",
+        "inactive_seeding_time_limit_seconds",
+        "inactive_seeding_time_limit_mode",
+        "effective_ratio_limit",
+        "effective_seeding_time_limit_seconds",
+        "effective_inactive_seeding_time_limit_seconds",
+        "share_limit_action",
+        "time_active_seconds",
+        "seeding_time_seconds",
+        "reannounce_in_seconds",
+        "auto_tmm",
+        "force_start",
+        "sequential_download",
+        "first_last_piece_priority",
+        "super_seeding",
+        "private",
+        "has_metadata",
+        "queue_position",
+        "magnet_uri",
+        "comment"
+      ],
+      "type": "object"
+    },
+    "TorrentAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "description": "Stable identifier of the operation, for example torrent.stop.",
+          "type": "string"
+        },
+        "count": {
+          "description": "Number of torrents affected.",
+          "type": "integer"
+        },
+        "dry_run": {
+          "description": "True when --dry-run was given and nothing was sent to the server.",
+          "type": "boolean"
+        },
+        "hashes": {
+          "description": "Full hashes of the torrents affected.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {},
+          "description": "The change that was requested, for example {\"delete_files\": true}.",
+          "type": "object"
+        },
+        "targets": {
+          "description": "Present with --dry-run: the torrents that would be affected.",
+          "items": {
+            "$ref": "#/definitions/TorrentTarget"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "dry_run",
+        "count",
+        "hashes"
+      ],
+      "type": "object"
+    },
+    "TorrentCount": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
+      ],
+      "type": "object"
+    },
+    "TorrentDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "added_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "amount_left": {
+          "description": "Bytes still to download.",
+          "type": "integer"
+        },
+        "auto_tmm": {
+          "description": "Automatic torrent management: the category decides the save path.",
+          "type": "boolean"
+        },
+        "availability": {
+          "description": "Distributed copies available; null when not applicable (complete or stopped).",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Empty string when uncategorized.",
+          "type": "string"
+        },
+        "comment": {
+          "type": "string"
+        },
+        "completed": {
+          "description": "Bytes completed.",
+          "type": "integer"
+        },
+        "completed_at": {
+          "description": "null while incomplete.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "connections_count": {
+          "type": "integer"
+        },
+        "connections_limit": {
+          "description": "null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "content_path": {
+          "description": "Path of the torrent's file or root folder.",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "Creation date stored in the torrent; null when absent.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dl_limit": {
+          "description": "Per-torrent download limit in bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dl_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "dl_speed_avg": {
+          "description": "Average download speed in bytes per second.",
+          "type": "integer"
+        },
+        "download_path": {
+          "description": "Separate path for incomplete data; null when not used.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "downloaded": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "downloaded_session": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "effective_inactive_seeding_time_limit_seconds": {
+          "description": "Inactive seeding time limit in force; null means none.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "effective_ratio_limit": {
+          "description": "Ratio limit in force after applying global settings; null means none.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "effective_seeding_time_limit_seconds": {
+          "description": "Seeding time limit in force; null means none.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "eta_seconds": {
+          "description": "null when there is no estimate (not downloading, or stalled).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "first_last_piece_priority": {
+          "type": "boolean"
+        },
+        "force_start": {
+          "type": "boolean"
+        },
+        "has_metadata": {
+          "description": "False while a magnet link is still resolving.",
+          "type": "boolean"
+        },
+        "hash": {
+          "description": "Torrent identifier used by every command: the v1 info hash, or the truncated v2 hash for v2-only torrents.",
+          "type": "string"
+        },
+        "inactive_seeding_time_limit_mode": {
+          "enum": [
+            "global",
+            "unlimited",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "inactive_seeding_time_limit_seconds": {
+          "description": "Custom inactive seeding time limit; null unless the mode is custom.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "infohash_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "infohash_v2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_activity_at": {
+          "description": "Last time a chunk was transferred.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "magnet_uri": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "num_complete": {
+          "description": "Seeds in the swarm as reported by trackers; null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_incomplete": {
+          "description": "Leechers in the swarm as reported by trackers; null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_leechs": {
+          "description": "Leechers connected.",
+          "type": "integer"
+        },
+        "num_seeds": {
+          "description": "Seeds connected.",
+          "type": "integer"
+        },
+        "peers_total": {
+          "description": "Leechers known in the swarm.",
+          "type": "integer"
+        },
+        "piece_size": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "pieces_have": {
+          "type": "integer"
+        },
+        "pieces_num": {
+          "type": "integer"
+        },
+        "popularity": {
+          "type": "number"
+        },
+        "private": {
+          "description": "null until metadata is available.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "progress": {
+          "description": "0 to 1.",
+          "type": "number"
+        },
+        "queue_position": {
+          "description": "Position in the download queue starting at 1; null when queueing is off or the torrent is not queued.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ratio": {
+          "description": "Uploaded divided by downloaded; null when undefined.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ratio_limit": {
+          "description": "Custom ratio limit; null unless ratio_limit_mode is custom.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ratio_limit_mode": {
+          "enum": [
+            "global",
+            "unlimited",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "reannounce_in_seconds": {
+          "description": "Time until the next tracker announce; null when none is scheduled.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "root_path": {
+          "description": "Root folder for multi-file torrents; null for single-file torrents.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "save_path": {
+          "type": "string"
+        },
+        "seeding_time_limit_mode": {
+          "enum": [
+            "global",
+            "unlimited",
+            "custom"
+          ],
+          "type": "string"
+        },
+        "seeding_time_limit_seconds": {
+          "description": "Custom seeding time limit; null unless seeding_time_limit_mode is custom.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seeding_time_seconds": {
+          "type": "integer"
+        },
+        "seeds_total": {
+          "description": "Seeds known in the swarm.",
+          "type": "integer"
+        },
+        "seen_complete_at": {
+          "description": "Last time a complete copy was seen in the swarm; null if never.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sequential_download": {
+          "type": "boolean"
+        },
+        "share_limit_action": {
+          "description": "What happens when a share limit is reached: default, stop, remove, remove_with_content, enable_super_seeding. null on servers older than 5.1.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "Bytes selected for download.",
+          "type": "integer"
+        },
+        "state": {
+          "description": "qBittorrent state name: error, missingFiles, uploading, stoppedUP, queuedUP, stalledUP, checkingUP, forcedUP, downloading, metaDL, forcedMetaDL, stoppedDL, queuedDL, stalledDL, checkingDL, forcedDL, checkingResumeData, moving, unknown.",
+          "type": "string"
+        },
+        "super_seeding": {
+          "type": "boolean"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "time_active_seconds": {
+          "type": "integer"
+        },
+        "total_size": {
+          "description": "Bytes of all files, including skipped ones.",
+          "type": "integer"
+        },
+        "total_wasted": {
+          "description": "Bytes discarded (failed hash checks and duplicates).",
+          "type": "integer"
+        },
+        "tracker": {
+          "description": "First working tracker; null when none is working.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trackers": {
+          "items": {
+            "$ref": "#/definitions/Tracker"
+          },
+          "type": "array"
+        },
+        "trackers_count": {
+          "type": "integer"
+        },
+        "up_limit": {
+          "description": "Per-torrent upload limit in bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "up_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "up_speed_avg": {
+          "description": "Average upload speed in bytes per second.",
+          "type": "integer"
+        },
+        "uploaded": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "uploaded_session": {
+          "description": "Bytes.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hash",
+        "infohash_v1",
+        "infohash_v2",
+        "name",
+        "state",
+        "progress",
+        "size",
+        "total_size",
+        "downloaded",
+        "uploaded",
+        "downloaded_session",
+        "uploaded_session",
+        "amount_left",
+        "completed",
+        "dl_speed",
+        "up_speed",
+        "eta_seconds",
+        "ratio",
+        "popularity",
+        "category",
+        "tags",
+        "save_path",
+        "download_path",
+        "content_path",
+        "root_path",
+        "added_at",
+        "completed_at",
+        "last_activity_at",
+        "seen_complete_at",
+        "tracker",
+        "trackers_count",
+        "num_seeds",
+        "num_leechs",
+        "num_complete",
+        "num_incomplete",
+        "availability",
+        "dl_limit",
+        "up_limit",
+        "ratio_limit",
+        "ratio_limit_mode",
+        "seeding_time_limit_seconds",
+        "seeding_time_limit_mode",
+        "inactive_seeding_time_limit_seconds",
+        "inactive_seeding_time_limit_mode",
+        "effective_ratio_limit",
+        "effective_seeding_time_limit_seconds",
+        "effective_inactive_seeding_time_limit_seconds",
+        "share_limit_action",
+        "time_active_seconds",
+        "seeding_time_seconds",
+        "reannounce_in_seconds",
+        "auto_tmm",
+        "force_start",
+        "sequential_download",
+        "first_last_piece_priority",
+        "super_seeding",
+        "private",
+        "has_metadata",
+        "queue_position",
+        "magnet_uri",
+        "comment",
+        "dl_speed_avg",
+        "up_speed_avg",
+        "seeds_total",
+        "peers_total",
+        "connections_count",
+        "connections_limit",
+        "total_wasted",
+        "pieces_num",
+        "pieces_have",
+        "piece_size",
+        "created_by",
+        "created_at",
+        "trackers"
+      ],
+      "type": "object"
+    },
+    "TorrentDetails": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "torrents": {
+          "items": {
+            "$ref": "#/definitions/TorrentDetail"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "torrents"
+      ],
+      "type": "object"
+    },
+    "TorrentList": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "description": "Torrents in this document. More pages exist when offset + count < total.",
+          "type": "integer"
+        },
+        "limit": {
+          "description": "Page size that was applied; null means no limit.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "torrents": {
+          "items": {
+            "$ref": "#/definitions/Torrent"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "Torrents matching the selectors, before --offset and --limit.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "offset",
+        "limit",
+        "count",
+        "torrents"
+      ],
+      "type": "object"
+    },
+    "TorrentTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "content_path": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "description": "Bytes.",
+          "type": "integer"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash",
+        "name",
+        "size",
+        "state",
+        "category",
+        "content_path"
+      ],
+      "type": "object"
+    },
+    "Tracker": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Message from the tracker; this is where tracker-side errors appear.",
+          "type": "string"
+        },
+        "next_announce_at": {
+          "description": "null when not scheduled or on servers older than 5.1.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "num_downloaded": {
+          "description": "Completed downloads the tracker reports; null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_leeches": {
+          "description": "null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_peers": {
+          "description": "Peers the tracker returned; null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "num_seeds": {
+          "description": "null when unknown.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "disabled",
+            "not_contacted",
+            "working",
+            "updating",
+            "not_working",
+            "tracker_error",
+            "unreachable",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "tier": {
+          "description": "null for DHT, PeX, and LSD.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "Tracker URL, or one of the pseudo-trackers ** [DHT] **, ** [PeX] **, ** [LSD] **.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "status",
+        "tier",
+        "message",
+        "num_peers",
+        "num_seeds",
+        "num_leeches",
+        "num_downloaded",
+        "next_announce_at"
+      ],
+      "type": "object"
+    },
+    "VersionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "contract_version": {
+          "type": "integer"
+        },
+        "go_version": {
+          "type": "string"
+        },
+        "min_server_version": {
+          "description": "Oldest qBittorrent release supported.",
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "version",
+        "contract_version",
+        "go_version",
+        "os",
+        "arch",
+        "min_server_version"
+      ],
+      "type": "object"
+    }
+  },
+  "error_codes": [
+    {
+      "action": "Do not retry. Report the message to the user.",
+      "code": "internal",
+      "description": "A bug in qbt-ai.",
+      "exit_code": 1
+    },
+    {
+      "action": "Fix the command line using the hint or `qbt-ai schema <command>`.",
+      "code": "invalid_argument",
+      "description": "Unknown flag, bad value, missing argument, or no selector.",
+      "exit_code": 2
+    },
+    {
+      "action": "Set the flag, environment variable, or config entry named in the hint. Ask the user for credentials; never guess them.",
+      "code": "config_error",
+      "description": "No URL, no credentials, unreadable config file, or unknown profile.",
+      "exit_code": 3
+    },
+    {
+      "action": "Check the URL and that qBittorrent is running. Retrying once is reasonable.",
+      "code": "unreachable",
+      "description": "DNS failure, connection refused, TLS failure, or request timeout.",
+      "exit_code": 4
+    },
+    {
+      "action": "Do not retry in a loop: qBittorrent bans the client address after repeated failures. Ask the user for correct credentials.",
+      "code": "auth_failed",
+      "description": "The server rejected the API key or the password.",
+      "exit_code": 5
+    },
+    {
+      "action": "Wait out the ban or choose a path the server allows.",
+      "code": "forbidden",
+      "description": "The client address is banned, or the server refused the path.",
+      "exit_code": 6
+    },
+    {
+      "action": "Run the list command named in the hint and pick an existing value.",
+      "code": "not_found",
+      "description": "A hash, category, tag, rule, feed, search job, or path does not exist.",
+      "exit_code": 7
+    },
+    {
+      "action": "Pick one of details.candidates and use a longer prefix.",
+      "code": "ambiguous_selector",
+      "description": "A hash prefix matches more than one torrent.",
+      "exit_code": 8
+    },
+    {
+      "action": "Inspect the existing object with the command named in the hint.",
+      "code": "conflict",
+      "description": "The name is taken, the torrent is already present, or the object is in the wrong state.",
+      "exit_code": 9
+    },
+    {
+      "action": "Show details to the user, then re-run with --yes. Use --dry-run to preview without an error.",
+      "code": "confirmation_required",
+      "description": "A destructive, bulk, or settings-changing command ran without --yes.",
+      "exit_code": 10
+    },
+    {
+      "action": "details holds the last observed state. Raise --timeout or diagnose why there is no progress.",
+      "code": "timeout",
+      "description": "`wait` or `search run` ran out of time.",
+      "exit_code": 11
+    },
+    {
+      "action": "Run the diagnostic command named in the hint.",
+      "code": "wait_failed",
+      "description": "A waited-on torrent entered an error state or was removed.",
+      "exit_code": 12
+    },
+    {
+      "action": "Use an alternative command or tell the user which version is required.",
+      "code": "unsupported",
+      "description": "The qBittorrent server is too old for this command.",
+      "exit_code": 13
+    },
+    {
+      "action": "Retry once. If it persists, report the endpoint and HTTP status to the user.",
+      "code": "api_error",
+      "description": "qBittorrent answered with something unexpected.",
+      "exit_code": 14
+    }
+  ],
+  "error_schema": {
+    "$ref": "#/definitions/ErrorDocument"
+  },
+  "global_flags": [
+    {
+      "description": "Profile from the config file",
+      "env": "QBT_AI_PROFILE",
+      "name": "--profile",
+      "type": "string"
+    },
+    {
+      "description": "WebUI base URL, for example http://localhost:8080",
+      "env": "QBT_AI_URL",
+      "name": "--url",
+      "type": "string"
+    },
+    {
+      "description": "API key (preferred; qBittorrent 5.2 or later)",
+      "env": "QBT_AI_API_KEY",
+      "name": "--api-key",
+      "type": "string"
+    },
+    {
+      "description": "Read the API key from a file",
+      "env": "QBT_AI_API_KEY_FILE",
+      "name": "--api-key-file",
+      "type": "string"
+    },
+    {
+      "description": "Username for password login",
+      "env": "QBT_AI_USERNAME",
+      "name": "--username",
+      "type": "string"
+    },
+    {
+      "description": "Password (prefer QBT_AI_PASSWORD or --password-file; flags are visible in the process list)",
+      "env": "QBT_AI_PASSWORD",
+      "name": "--password",
+      "type": "string"
+    },
+    {
+      "description": "Read the password from a file",
+      "env": "QBT_AI_PASSWORD_FILE",
+      "name": "--password-file",
+      "type": "string"
+    },
+    {
+      "description": "Per-request timeout in seconds (default 30)",
+      "env": "QBT_AI_TIMEOUT",
+      "name": "--timeout",
+      "type": "int"
+    },
+    {
+      "description": "Skip TLS certificate verification",
+      "env": "QBT_AI_INSECURE",
+      "name": "--insecure",
+      "type": "bool"
+    },
+    {
+      "description": "Config file (default ~/.config/qbt-ai/config.toml)",
+      "env": "QBT_AI_CONFIG",
+      "name": "--config",
+      "type": "string"
+    },
+    {
+      "description": "Table output for people instead of JSON",
+      "name": "--human",
+      "type": "bool"
+    },
+    {
+      "description": "Log requests to stderr (credentials are never logged)",
+      "name": "--verbose",
+      "type": "bool"
+    }
+  ],
+  "selectors": [
+    {
+      "description": "One or more torrent hashes as positional arguments. Any unique prefix works. Naming torrents by hash is never a bulk operation.",
+      "selector": "<hash>..."
+    },
+    {
+      "description": "Torrents in the given state group.",
+      "enum": [
+        "downloading",
+        "seeding",
+        "completed",
+        "stopped",
+        "running",
+        "active",
+        "inactive",
+        "stalled",
+        "stalled_uploading",
+        "stalled_downloading",
+        "checking",
+        "moving",
+        "errored"
+      ],
+      "selector": "--filter STATE"
+    },
+    {
+      "description": "Torrents in the category. An empty value selects uncategorized torrents. An unknown category is a not_found error.",
+      "selector": "--category NAME"
+    },
+    {
+      "description": "Torrents with the tag. An empty value selects untagged torrents. An unknown tag is a not_found error.",
+      "selector": "--tag NAME"
+    },
+    {
+      "description": "Torrents whose name contains TEXT, case-insensitive.",
+      "selector": "--name TEXT"
+    },
+    {
+      "description": "Every torrent. Cannot be combined with other selectors.",
+      "selector": "--all"
+    }
+  ],
+  "tool": "qbt-ai",
+  "version": "0.0.0"
+}

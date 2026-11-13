@@ -1,18 +1,18 @@
 # qbt-ai design
 
-Status: **draft, awaiting approval.** Command names and the output contract
-are the expensive things to change later, so nothing is implemented until this
-document is approved.
+Status: **approved on 2026-11-14.** Command names and the output contract
+are the expensive things to change later; changing either after this point
+needs a new approval.
 
 `qbt-ai` is a command-line client for the qBittorrent 5.x WebUI API whose
 primary user is a language model. One question decides every choice below: can
 an agent that reads the output pick its next step without running another
 command or guessing?
 
-## 1. Decisions that need your approval
+## 1. Decisions taken
 
-These are the choices I made where the brief left room. Each can be flipped
-before implementation starts.
+These are the choices made where the brief left room. All seven were approved
+as written.
 
 1. **Output field names are ours, not qBittorrent's.** qBittorrent returns
    `dlspeed`, `added_on` (Unix time), `eta: 8640000` (meaning "unknown"),

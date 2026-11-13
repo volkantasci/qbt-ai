@@ -1,0 +1,5 @@
+/dist/
+/qbt-ai
+/qbt-ai.exe
+*.test
+coverage.out
