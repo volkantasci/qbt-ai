@@ -246,20 +246,27 @@ func TestSearchWithALocalPlugin(t *testing.T) {
 	seed := int(time.Now().Unix() % 100000)
 	writeWWW(t, name+".py", fmt.Sprintf(testPlugin, name, seed))
 	t.Cleanup(func() { q(t, "search", "plugin", "uninstall", name, "--yes") })
-	q(t, "search", "plugin", "install", "/downloads/www/"+name+".py").ok()
-	var plugin map[string]any
-	eventually(t, "the plugin to be installed", func() bool {
-		for _, p := range q(t, "search", "plugin", "list").ok()["plugins"].([]any) {
-			if m := p.(map[string]any); m["name"] == name {
-				plugin = m
-				return true
-			}
-		}
-		return false
-	})
-	if plugin == nil {
-		t.Fatal("the test plugin was not installed")
+	// The command itself waits until qBittorrent has loaded the plugin.
+	inst := q(t, "search", "plugin", "install", "/downloads/www/"+name+".py").ok()
+	if inst["result"].(map[string]any)["installed"].(map[string]any)[name] == nil {
+		t.Fatalf("install must confirm the plugin: %v", inst)
 	}
+	var plugin map[string]any
+	for _, p := range q(t, "search", "plugin", "list").ok()["plugins"].([]any) {
+		if m := p.(map[string]any); m["name"] == name {
+			plugin = m
+		}
+	}
+	if plugin == nil {
+		t.Fatal("the plugin is not in the list although install reported it")
+	}
+	// qBittorrent accepts a source it cannot install without any error;
+	// the command notices that the plugin never appears.
+	bad := q(t, "search", "plugin", "install", "/downloads/www/"+name+"-missing.py", "--timeout", "4").fails("timeout", 11)
+	if !eqs(strs(bad["details"].(map[string]any)["missing"]), []string{name + "-missing"}) {
+		t.Errorf("details.missing: %v", bad["details"])
+	}
+	q(t, "search", "plugin", "install", "--official", "no-such-official-plugin").fails("not_found", 7)
 	if plugin["enabled"] != true || plugin["full_name"] != "qbt-ai test engine" || len(plugin["categories"].([]any)) != 2 {
 		t.Errorf("plugin: %v", plugin)
 	}

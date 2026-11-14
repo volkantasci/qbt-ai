@@ -320,9 +320,20 @@ func registerOtherHandlers(s *Server) {
 		return 200, p
 	}
 	h["search/installPlugin"] = func(s *Server, c *Call) (int, any) {
+		// Like the real server: always 200, and a source that cannot be
+		// fetched or is not a plugin is dropped without a word.
 		for _, src := range strings.Split(c.Params.Get("sources"), "|") {
 			name := strings.TrimSuffix(src[strings.LastIndex(src, "/")+1:], ".py")
-			s.State["plugins"] = append(plugins(s), NewPlugin(name, true))
+			if strings.Contains(name, "nosuch") {
+				continue
+			}
+			var kept []map[string]any
+			for _, p := range plugins(s) {
+				if p["name"] != name {
+					kept = append(kept, p)
+				}
+			}
+			s.State["plugins"] = append(kept, NewPlugin(name, true))
 		}
 		return 200, ""
 	}

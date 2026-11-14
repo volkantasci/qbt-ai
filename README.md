@@ -128,6 +128,24 @@ qbt-ai schema torrent add      # arguments, flags, output schema, examples
 qbt-ai schema torrent add --brief   # the same without the output definitions
 ```
 
+## Search
+
+Search runs through qBittorrent's own search plugins, which a fresh
+`qbittorrent-nox` does not have. Install some from qBittorrent's plugin
+repository by name, then search in one call:
+
+```sh
+qbt-ai search plugin install --official piratebay limetorrents
+qbt-ai search run "debian 13 netinst" --limit 10
+```
+
+`--official jackett` installs the plugin for [Jackett](https://github.com/Jackett/Jackett),
+which searches every indexer configured there, private trackers included;
+[the skill's notes on search sources](skill/qbt-ai/references/search-sources.md)
+describe the setup. `search plugin install` waits until qBittorrent has
+actually loaded each plugin, because qBittorrent reports nothing when an
+installation fails.
+
 ## Error codes
 
 | Exit | `error.code` | When |

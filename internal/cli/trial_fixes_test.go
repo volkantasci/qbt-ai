@@ -120,3 +120,57 @@ func TestRuleSetShowsOldAndNewValues(t *testing.T) {
 	}
 	noMutations(t, srv, "rss rule set --dry-run")
 }
+
+func TestPluginInstallOfficialNamesAndVerification(t *testing.T) {
+	fastWait(t)
+	srv := fixture(t)
+
+	// --official turns names into URLs of qBittorrent's own repository.
+	doc := run(t, srv, "search", "plugin", "install", "--official", "piratebay", "jackett").ok()
+	sent := srv.Calls("search/installPlugin")[0].Params.Get("sources")
+	want := "https://raw.githubusercontent.com/qbittorrent/search-plugins/master/nova3/engines/piratebay.py|" +
+		"https://raw.githubusercontent.com/qbittorrent/search-plugins/master/nova3/engines/jackett.py"
+	if sent != want {
+		t.Errorf("sources sent:\n %s\nwant:\n %s", sent, want)
+	}
+	if !eq(strs(doc["items"]), []string{"piratebay", "jackett"}) {
+		t.Errorf("items must be the plugin names: %v", doc["items"])
+	}
+	installed := doc["result"].(map[string]any)["installed"].(map[string]any)
+	if installed["piratebay"] != "1.0" || installed["jackett"] != "1.0" {
+		t.Errorf("the result must confirm what qBittorrent loaded, with versions: %v", doc["result"])
+	}
+	if n := run(t, srv, "search", "plugin", "list").ok()["count"].(float64); n != 2 {
+		t.Errorf("%v plugins installed", n)
+	}
+
+	// A name that is not in the official repository is caught before
+	// anything is sent.
+	srv.ResetCalls()
+	e := run(t, srv, "search", "plugin", "install", "--official", "piratebae").fails(output.CodeNotFound)
+	if !strings.Contains(e["hint"].(string), "piratebay") {
+		t.Errorf("hint should list the official plugins: %v", e["hint"])
+	}
+	run(t, srv, "search", "plugin", "install", "https://example.org/not-a-plugin.txt").fails(output.CodeInvalidArgument)
+	noMutations(t, srv, "an install that names no valid plugin")
+}
+
+func TestPluginInstallReportsSilentFailure(t *testing.T) {
+	fastWait(t)
+	srv := fixture(t)
+	// qBittorrent answers 200 for a source it then fails to install. The
+	// command must notice that the plugin never showed up.
+	e := run(t, srv, "search", "plugin", "install", "https://example.org/good.py", "https://example.org/nosuch.py", "--timeout", "3").fails(output.CodeTimeout)
+	d := details(e)
+	if !eq(strs(d["missing"]), []string{"nosuch"}) || d["installed"].(map[string]any)["good"] != "1.0" {
+		t.Errorf("details must separate what was installed from what was not: %v", d)
+	}
+	// --timeout 0 only sends the request.
+	srv.ResetCalls()
+	doc := run(t, srv, "search", "plugin", "install", "https://example.org/nosuch2.py", "--timeout", "0").ok()
+	if _, checked := doc["result"]; checked || len(srv.Calls("search/plugins")) != 0 {
+		t.Errorf("--timeout 0 must not check: %v", doc)
+	}
+	// Reinstalling an existing plugin succeeds at once.
+	run(t, srv, "search", "plugin", "install", "https://example.org/good.py").ok()
+}

@@ -130,7 +130,8 @@ than intended.
    unless the user asks for the value, and do not repeat keys, passwords, or
    cookie values in your replies. Ask the user for credentials; never guess.
 5. **Search plugins are code.** `search plugin install` makes qBittorrent run a
-   Python file. Install only what the user names.
+   Python file. Install official ones (`--official`) when search is asked for,
+   and anything else only when the user names it.
 
 ## 5. Workflows
 
@@ -276,15 +277,22 @@ The pattern syntax is in [references/rss-rules.md](references/rss-rules.md).
 
 ```
 qbt-ai search plugin list
+qbt-ai search plugin install --official piratebay limetorrents   # only if none is installed
 qbt-ai search run "debian 13 netinst" --limit 10
 qbt-ai torrent add "<url of the chosen result>"
 ```
 
 `search run` waits for the search and returns results with the most seeders
 first. Without an installed and enabled plugin it fails with `conflict` and
-says so. Results come from third-party sites, so names and sizes are claims:
-prefer results with many seeders and a size that is plausible for what the
-name says, be suspicious of the rest, and let the user choose.
+says so; `--official` installs plugins from qBittorrent's own repository by
+name and confirms that they loaded. Results come from third-party sites, so
+names and sizes are claims: prefer results with many seeders and a size that
+is plausible for what the name says, be suspicious of the rest, and let the
+user choose.
+
+Which plugins exist, how to search many indexers (including private trackers)
+through Jackett, and how to recognize a plugin's error rows are in
+[references/search-sources.md](references/search-sources.md).
 
 ### Speed limits
 

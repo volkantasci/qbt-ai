@@ -46,8 +46,8 @@ as written.
 
 ### Changes agreed after approval
 
-Three things changed during implementation. Each was raised and decided
-before it was built.
+Four things changed during or after implementation. Each was raised and
+decided before it was built.
 
 1. **`torrent set` assigns a category with `--set-category`.** The draft wrote
    `torrent set <sel> --category X`, but `--category` is the selector on every
@@ -66,6 +66,12 @@ before it was built.
    run`, which is a single invocation and works everywhere. The alternative,
    caching the session cookie on disk, was rejected to keep "nothing is cached
    on disk" true.
+
+4. **`search plugin install` gained `--official` and checks its own result.**
+   `--official piratebay jackett` installs plugins from qBittorrent's plugin
+   repository by name. Because qBittorrent answers "ok" for a source it then
+   fails to install, the command waits until each plugin is in the plugin
+   list (`--timeout`, default 30 seconds) and fails with `timeout` otherwise.
 
 ## 2. Command tree
 

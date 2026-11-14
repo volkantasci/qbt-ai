@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"net/url"
 	"sort"
 	"strconv"
@@ -434,28 +435,28 @@ var _ = register(func() []*Spec {
 		},
 		{
 			Path:    "search plugin install",
-			Summary: "Install search plugins from URLs or from paths on the server",
-			Long: "A plugin is a Python file that qBittorrent runs on the server, so install only plugins the user " +
-				"trusts. Installation happens in the background; confirm it with `search plugin list` a few seconds later.",
-			Args:      []Arg{{Name: "source", Required: true, Repeatable: true, Desc: "URL of a plugin .py file, or its path on the server"}},
+			Summary: "Install search plugins and confirm that qBittorrent loaded them",
+			Long: "A source is the URL of a plugin .py file or its path on the server. With --official, sources are names " +
+				"from qBittorrent's own plugin repository instead: " + strings.Join(officialPlugins, ", ") + ". " +
+				"`jackett` searches every indexer configured in a Jackett server through one plugin; it needs its " +
+				"jackett.json edited on the server before it returns results.\n\n" +
+				"qBittorrent installs in the background and reports nothing when it fails, so this command waits until " +
+				"each plugin shows up in the plugin list (--timeout seconds) and fails with `timeout` naming the ones " +
+				"that did not. A plugin is Python code that qBittorrent runs on the server: install only what the user " +
+				"asked for.",
+			Args:      []Arg{{Name: "source", Required: true, Repeatable: true, Desc: "URL or server path of a plugin .py file; with --official, a plugin name"}},
 			Mutating:  true,
-			Endpoints: []string{"search/installPlugin"},
+			Endpoints: []string{"search/installPlugin", "search/plugins"},
 			Output:    model.Action{},
-			Examples:  []string{"qbt-ai search plugin install https://example.org/plugins/example.py"},
-			Run: func(c *Ctx) (any, error) {
-				act := model.NewAction("search.plugin.install", c.Args...)
-				if doc, err, stop := c.gate(act, false); stop {
-					return doc, err
-				}
-				client, err := c.Client()
-				if err != nil {
-					return nil, err
-				}
-				if _, err := client.Post(c, "search/installPlugin", url.Values{"sources": {strings.Join(c.Args, "|")}}); err != nil {
-					return nil, err
-				}
-				return act, nil
+			Examples: []string{
+				"qbt-ai search plugin install --official piratebay limetorrents",
+				"qbt-ai search plugin install https://example.org/plugins/example.py",
 			},
+			Flags: func(fs *pflag.FlagSet) {
+				fs.Bool("official", false, "Treat the sources as names of plugins from qBittorrent's official repository")
+				fs.Int("timeout", 30, "Seconds to wait for the plugins to appear; 0 sends the request without checking")
+			},
+			Run: runPluginInstall,
 		},
 		{
 			Path:      "search plugin uninstall",
@@ -519,6 +520,99 @@ var _ = register(func() []*Spec {
 		},
 	}
 })
+
+// officialPlugins are the search plugins in qBittorrent's own repository
+// (github.com/qbittorrent/search-plugins, nova3/engines), as of November 2026.
+var officialPlugins = []string{"eztv", "jackett", "limetorrents", "piratebay", "solidtorrents", "torlock", "torrentproject", "torrentscsv"}
+
+const officialPluginURL = "https://raw.githubusercontent.com/qbittorrent/search-plugins/master/nova3/engines/%s.py"
+
+// pluginNameOf derives the name qBittorrent gives a plugin: its file name
+// without the .py extension.
+func pluginNameOf(source string) string {
+	name := source
+	if i := strings.IndexAny(name, "?#"); i >= 0 {
+		name = name[:i]
+	}
+	name = name[strings.LastIndexAny(name, `/\`)+1:]
+	return strings.TrimSuffix(name, ".py")
+}
+
+func runPluginInstall(c *Ctx) (any, error) {
+	timeout := c.Int("timeout")
+	if timeout < 0 {
+		return nil, c.invalid("--timeout must not be negative")
+	}
+	sources := c.Args
+	if c.Bool("official") {
+		sources = make([]string, len(c.Args))
+		for i, name := range c.Args {
+			if !contains(officialPlugins, name) {
+				return nil, output.Errorf(output.CodeNotFound, "%q is not a plugin in qBittorrent's official repository", name).
+					WithDetail("official_plugins", officialPlugins).
+					WithHint("Official plugins: %s. For any other plugin, pass the URL of its .py file without --official.", strings.Join(officialPlugins, ", "))
+			}
+			sources[i] = fmt.Sprintf(officialPluginURL, name)
+		}
+	}
+	names := make([]string, len(sources))
+	for i, src := range sources {
+		names[i] = pluginNameOf(src)
+		if !strings.HasSuffix(strings.SplitN(src, "?", 2)[0], ".py") {
+			return nil, c.invalid("%q does not look like a search plugin: a plugin is a .py file", src).
+				WithHint("Pass the URL or server path of the plugin's .py file, or use --official with one of: %s.", strings.Join(officialPlugins, ", "))
+		}
+	}
+	act := model.NewAction("search.plugin.install", names...).WithParams(map[string]any{"sources": sources})
+	if doc, err, stop := c.gate(act, false); stop {
+		return doc, err
+	}
+	client, err := c.Client()
+	if err != nil {
+		return nil, err
+	}
+	if _, err := client.Post(c, "search/installPlugin", url.Values{"sources": {strings.Join(sources, "|")}}); err != nil {
+		return nil, err
+	}
+	if timeout == 0 {
+		return act, nil
+	}
+	start := time.Now()
+	for {
+		installed, err := searchPlugins(c, client)
+		if err != nil {
+			return nil, err
+		}
+		have := map[string]string{}
+		for _, p := range installed {
+			have[p.Name] = p.Version
+		}
+		var missing []string
+		versions := map[string]any{}
+		for _, n := range names {
+			if v, ok := have[n]; ok {
+				versions[n] = v
+			} else {
+				missing = append(missing, n)
+			}
+		}
+		if len(missing) == 0 {
+			act.Result = map[string]any{"installed": versions}
+			return act, nil
+		}
+		if time.Since(start) >= time.Duration(timeout)*waitUnit {
+			e := output.Errorf(output.CodeTimeout, "%d of %d plugin(s) did not appear within %d seconds: %s", len(missing), len(names), timeout, strings.Join(missing, ", ")).
+				WithHint("qBittorrent does not report why an installation fails. Check that each source is the URL or server path of a search plugin .py file that the qBittorrent server can reach, and that Python is installed there. With --official, valid names are: %s.", strings.Join(officialPlugins, ", "))
+			e.Details = map[string]any{"missing": missing, "installed": versions, "sources": sources}
+			return nil, e
+		}
+		select {
+		case <-c.Done():
+			return nil, output.Errorf(output.CodeTimeout, "interrupted while waiting for the plugins to be installed").WithHint("Check with `qbt-ai search plugin list`.")
+		case <-time.After(waitUnit):
+		}
+	}
+}
 
 func searchJobPost(c *Ctx, action, endpoint string) (any, error) {
 	id, err := parseJobID(c, c.Args[0])

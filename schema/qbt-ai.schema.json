@@ -2041,21 +2041,35 @@
     {
       "args": [
         {
-          "description": "URL of a plugin .py file, or its path on the server",
+          "description": "URL or server path of a plugin .py file; with --official, a plugin name",
           "name": "source",
           "repeatable": true,
           "required": true
         }
       ],
       "confirmation": "never",
-      "description": "A plugin is a Python file that qBittorrent runs on the server, so install only plugins the user trusts. Installation happens in the background; confirm it with `search plugin list` a few seconds later.",
+      "description": "A source is the URL of a plugin .py file or its path on the server. With --official, sources are names from qBittorrent's own plugin repository instead: eztv, jackett, limetorrents, piratebay, solidtorrents, torlock, torrentproject, torrentscsv. `jackett` searches every indexer configured in a Jackett server through one plugin; it needs its jackett.json edited on the server before it returns results.\n\nqBittorrent installs in the background and reports nothing when it fails, so this command waits until each plugin shows up in the plugin list (--timeout seconds) and fails with `timeout` naming the ones that did not. A plugin is Python code that qBittorrent runs on the server: install only what the user asked for.",
       "endpoints": [
-        "search/installPlugin"
+        "search/installPlugin",
+        "search/plugins"
       ],
       "examples": [
+        "qbt-ai search plugin install --official piratebay limetorrents",
         "qbt-ai search plugin install https://example.org/plugins/example.py"
       ],
       "flags": [
+        {
+          "description": "Treat the sources as names of plugins from qBittorrent's official repository",
+          "name": "--official",
+          "type": "bool"
+        },
+        {
+          "default": "30",
+          "description": "Seconds to wait for the plugins to appear; 0 sends the request without checking",
+          "env": "QBT_AI_TIMEOUT",
+          "name": "--timeout",
+          "type": "int"
+        },
         {
           "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
           "name": "--yes",
@@ -2075,7 +2089,7 @@
       },
       "path": "search plugin install",
       "selectors": false,
-      "summary": "Install search plugins from URLs or from paths on the server"
+      "summary": "Install search plugins and confirm that qBittorrent loaded them"
     },
     {
       "args": [],
@@ -8909,7 +8923,7 @@
     {
       "action": "details holds the last observed state. Raise --timeout or diagnose why there is no progress.",
       "code": "timeout",
-      "description": "`wait` or `search run` ran out of time.",
+      "description": "A command that waits (`wait`, `search run`, `search plugin install`, `torrent metadata fetch`) ran out of time.",
       "exit_code": 11
     },
     {

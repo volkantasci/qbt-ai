@@ -49,7 +49,7 @@ var Codes = []CodeInfo{
 	{CodeAmbiguousSelector, 8, "A hash prefix matches more than one torrent.", "Pick one of details.candidates and use a longer prefix."},
 	{CodeConflict, 9, "The name is taken, the torrent is already present, or the object is in the wrong state.", "Inspect the existing object with the command named in the hint."},
 	{CodeConfirmationRequired, 10, "A destructive, bulk, or settings-changing command ran without --yes.", "Show details to the user, then re-run with --yes. Use --dry-run to preview without an error."},
-	{CodeTimeout, 11, "`wait` or `search run` ran out of time.", "details holds the last observed state. Raise --timeout or diagnose why there is no progress."},
+	{CodeTimeout, 11, "A command that waits (`wait`, `search run`, `search plugin install`, `torrent metadata fetch`) ran out of time.", "details holds the last observed state. Raise --timeout or diagnose why there is no progress."},
 	{CodeWaitFailed, 12, "A waited-on torrent entered an error state or was removed.", "Run the diagnostic command named in the hint."},
 	{CodeUnsupported, 13, "The qBittorrent server is too old for this command.", "Use an alternative command or tell the user which version is required."},
 	{CodeAPIError, 14, "qBittorrent answered with something unexpected.", "Retry once. If it persists, report the endpoint and HTTP status to the user."},
