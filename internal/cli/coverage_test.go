@@ -246,6 +246,7 @@ func TestCoverageDocument(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	want = normalizeNewlines(want)
 	if !bytes.Equal(got, want) {
 		t.Fatalf("docs/coverage.md is out of date.\nRegenerate it with: go test ./internal/cli -run TestCoverageDocument -update\n%s", firstDiff(want, got))
 	}

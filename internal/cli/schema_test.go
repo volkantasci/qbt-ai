@@ -49,6 +49,7 @@ func TestSchemaGolden(t *testing.T) {
 	if err != nil {
 		t.Fatalf("cannot read %s: %v\nRun: go test ./internal/cli -run TestSchemaGolden -update", schemaPath, err)
 	}
+	want = normalizeNewlines(want)
 	if !bytes.Equal(got, want) {
 		t.Fatalf("the generated schema differs from %s.\n"+
 			"If the interface or output change is intended, regenerate the file with\n"+
@@ -56,6 +57,12 @@ func TestSchemaGolden(t *testing.T) {
 			"and review the diff: renamed or removed fields break the output contract.\n%s",
 			schemaPath, firstDiff(want, got))
 	}
+}
+
+// normalizeNewlines undoes a CRLF checkout, so that the comparison is about
+// content and not about how Git was configured on the machine.
+func normalizeNewlines(b []byte) []byte {
+	return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n"))
 }
 
 func firstDiff(want, got []byte) string {

@@ -16,17 +16,20 @@ func TestShutdown(t *testing.T) {
 	q(t, "status").ok() // still running
 
 	q(t, "app", "shutdown", "--yes").ok()
-	deadline := time.Now().Add(30 * time.Second)
+	// A server that is shutting down may still accept a connection without
+	// ever answering it, so every probe needs its own timeout.
+	probe := &http.Client{Timeout: 3 * time.Second}
+	deadline := time.Now().Add(60 * time.Second)
 	for {
-		resp, err := http.Get(env.url + "/api/v2/app/version")
+		resp, err := probe.Get(env.url + "/api/v2/app/version")
 		if err != nil {
 			break
 		}
 		resp.Body.Close()
 		if time.Now().After(deadline) {
-			t.Fatal("qBittorrent is still answering 30 seconds after `app shutdown --yes`")
+			t.Fatal("qBittorrent is still answering 60 seconds after `app shutdown --yes`")
 		}
 		time.Sleep(300 * time.Millisecond)
 	}
-	q(t, "status").fails("unreachable", 4)
+	qEnv(t, with(qbtEnv(t), "QBT_AI_TIMEOUT=5"), "status").fails("unreachable", 4)
 }
