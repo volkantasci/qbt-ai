@@ -48,6 +48,18 @@ func (v *Validator) OutputRef(path string) (string, error) {
 	return "", fmt.Errorf("command %q is not in the schema", path)
 }
 
+// MinVersion returns the oldest qBittorrent release a command works on.
+func (v *Validator) MinVersion(path string) string {
+	cmds, _ := v.doc["commands"].([]any)
+	for _, c := range cmds {
+		if cmd, ok := c.(map[string]any); ok && cmd["path"] == path {
+			mv, _ := cmd["min_version"].(string)
+			return mv
+		}
+	}
+	return ""
+}
+
 // CommandPaths lists every command path in the schema document.
 func (v *Validator) CommandPaths() []string {
 	var out []string

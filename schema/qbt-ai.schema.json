@@ -217,6 +217,169 @@
       "summary": "Check that qBittorrent is reachable and authenticated, and summarize what it is doing"
     },
     {
+      "args": [
+        {
+          "description": "Magnet link, .torrent URL, local .torrent path, or info hash",
+          "name": "source",
+          "repeatable": true,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "Each source is a magnet link, an http(s) URL of a .torrent file, a path to a local .torrent file, or a bare 40-character info hash. The result lists one entry per source with its hash, so the hash can go straight into `qbt-ai wait <hash> --until completed`. A source that is already in qBittorrent is reported as `duplicate` and left untouched. Hashes are computed locally for magnets and files; for a plain URL the hash comes from the server, and `pending` means the server has not finished fetching the file yet. If every source fails the command fails; if only some fail, check `failed_count`.",
+      "endpoints": [
+        "torrents/add",
+        "torrents/info"
+      ],
+      "examples": [
+        "qbt-ai torrent add \"magnet:?xt=urn:btih:8c212779b4abde7c6bc608063a0d008b7e40ce32\" --category linux --tags iso,debian",
+        "qbt-ai torrent add ./file.torrent --save-path /downloads/linux --stopped",
+        "qbt-ai torrent add https://example.org/file.torrent --dry-run"
+      ],
+      "flags": [
+        {
+          "description": "Category to assign (created if it does not exist)",
+          "name": "--category",
+          "type": "string"
+        },
+        {
+          "description": "Comma-separated tags to assign",
+          "name": "--tags",
+          "type": "list"
+        },
+        {
+          "description": "Directory on the server to save into (default: the category's or the global save path)",
+          "name": "--save-path",
+          "type": "string"
+        },
+        {
+          "description": "Directory on the server for incomplete data",
+          "name": "--download-path",
+          "type": "string"
+        },
+        {
+          "description": "Add without starting",
+          "name": "--stopped",
+          "type": "bool"
+        },
+        {
+          "description": "Skip the hash check and trust existing data (dangerous if the data is not complete)",
+          "name": "--skip-checking",
+          "type": "bool"
+        },
+        {
+          "description": "Download pieces in order",
+          "name": "--sequential",
+          "type": "bool"
+        },
+        {
+          "description": "Prioritize the first and last pieces",
+          "name": "--first-last-piece",
+          "type": "bool"
+        },
+        {
+          "description": "Ignore queue limits for this torrent (qBittorrent 5.1+)",
+          "name": "--force-start",
+          "type": "bool"
+        },
+        {
+          "description": "Put the torrent at the top of the queue",
+          "name": "--add-to-top",
+          "type": "bool"
+        },
+        {
+          "description": "Name to show for the torrent",
+          "name": "--rename",
+          "type": "string"
+        },
+        {
+          "description": "Upload limit in bytes per second, or `unlimited`",
+          "name": "--up-limit",
+          "type": "string"
+        },
+        {
+          "description": "Download limit in bytes per second, or `unlimited`",
+          "name": "--dl-limit",
+          "type": "string"
+        },
+        {
+          "description": "Ratio limit: a number, `global`, or `unlimited`",
+          "name": "--ratio-limit",
+          "type": "string"
+        },
+        {
+          "description": "Seeding time limit in seconds, `global`, or `unlimited`",
+          "name": "--seeding-time-limit",
+          "type": "string"
+        },
+        {
+          "description": "Inactive seeding time limit in seconds, `global`, or `unlimited`",
+          "name": "--inactive-seeding-time-limit",
+          "type": "string"
+        },
+        {
+          "description": "What to do when a share limit is reached",
+          "enum": [
+            "default",
+            "stop",
+            "remove",
+            "remove_with_content",
+            "enable_super_seeding"
+          ],
+          "name": "--share-limit-action",
+          "type": "string"
+        },
+        {
+          "description": "Automatic torrent management: true lets the category decide the save path",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--auto-tmm",
+          "type": "string"
+        },
+        {
+          "description": "How to lay out the content: original, subfolder, no_subfolder",
+          "enum": [
+            "original",
+            "subfolder",
+            "no_subfolder"
+          ],
+          "name": "--content-layout",
+          "type": "string"
+        },
+        {
+          "description": "Stop automatically after: none, metadata_received, files_checked",
+          "enum": [
+            "none",
+            "metadata_received",
+            "files_checked"
+          ],
+          "name": "--stop-condition",
+          "type": "string"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAdd"
+      },
+      "path": "torrent add",
+      "selectors": false,
+      "summary": "Add torrents from magnet links, URLs, or .torrent files"
+    },
+    {
       "args": [],
       "confirmation": "never",
       "endpoints": [
@@ -237,6 +400,86 @@
       "path": "torrent count",
       "selectors": true,
       "summary": "Count torrents, optionally only those matching selectors"
+    },
+    {
+      "args": [],
+      "confirmation": "always",
+      "description": "Always needs --yes. Without it the command changes nothing and fails with `confirmation_required`, listing the torrents that would be removed with their sizes and paths; show that list to the user before re-running with --yes. Without --delete-files the downloaded data stays on disk. With --delete-files the data is deleted permanently and cannot be recovered: get the user's explicit approval for that.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/delete"
+      ],
+      "examples": [
+        "qbt-ai torrent delete 8c2127 --dry-run",
+        "qbt-ai torrent delete 8c2127 --yes",
+        "qbt-ai torrent delete --category old --delete-files --dry-run"
+      ],
+      "flags": [
+        {
+          "description": "Also delete the downloaded data from disk (irreversible)",
+          "name": "--delete-files",
+          "type": "bool"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent delete",
+      "selectors": true,
+      "summary": "Remove torrents from qBittorrent, optionally deleting their files"
+    },
+    {
+      "args": [
+        {
+          "description": "Torrent hash or unique prefix",
+          "name": "hash",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "Fails with `conflict` while the torrent has no metadata yet (a magnet that has not resolved).",
+      "endpoints": [
+        "torrents/info",
+        "torrents/export"
+      ],
+      "examples": [
+        "qbt-ai torrent export 8c2127 --output ./debian.torrent"
+      ],
+      "flags": [
+        {
+          "description": "Local file to write (required)",
+          "name": "--output",
+          "type": "string"
+        },
+        {
+          "description": "Replace the file if it already exists",
+          "name": "--overwrite",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/FileWritten"
+      },
+      "path": "torrent export",
+      "selectors": false,
+      "summary": "Save a torrent's .torrent file to a local path"
     },
     {
       "args": [],
@@ -304,6 +547,445 @@
     },
     {
       "args": [],
+      "confirmation": "bulk",
+      "description": "Sets the save location and moves the files there. This turns automatic torrent management off for the selected torrents, because an explicit location overrides the category's path. The directory is created if needed. Moving is asynchronous: the state is `moving` until it finishes (`qbt-ai wait <hash> --until state:stalledUP` or check `save_path`).",
+      "endpoints": [
+        "torrents/info",
+        "torrents/setLocation"
+      ],
+      "examples": [
+        "qbt-ai torrent move 8c2127 --to /downloads/archive",
+        "qbt-ai torrent move --category movies --to /mnt/big/movies --dry-run"
+      ],
+      "flags": [
+        {
+          "description": "Destination directory on the server (required)",
+          "name": "--to",
+          "type": "string"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent move",
+      "selectors": true,
+      "summary": "Move torrents' data to another directory on the server"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Queue commands only work when torrent queueing is enabled in qBittorrent; otherwise they fail with `conflict`. `queue_position` in `torrent list` shows the result.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/bottomPrio"
+      ],
+      "examples": [
+        "qbt-ai torrent queue bottom 8c2127"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent queue bottom",
+      "selectors": true,
+      "summary": "Move torrents to the bottom of the queue"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Queue commands only work when torrent queueing is enabled in qBittorrent; otherwise they fail with `conflict`. `queue_position` in `torrent list` shows the result.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/decreasePrio"
+      ],
+      "examples": [
+        "qbt-ai torrent queue down 8c2127"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent queue down",
+      "selectors": true,
+      "summary": "Move torrents one position down in the queue"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Queue commands only work when torrent queueing is enabled in qBittorrent; otherwise they fail with `conflict`. `queue_position` in `torrent list` shows the result.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/topPrio"
+      ],
+      "examples": [
+        "qbt-ai torrent queue top 8c2127"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent queue top",
+      "selectors": true,
+      "summary": "Move torrents to the top of the queue"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Queue commands only work when torrent queueing is enabled in qBittorrent; otherwise they fail with `conflict`. `queue_position` in `torrent list` shows the result.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/increasePrio"
+      ],
+      "examples": [
+        "qbt-ai torrent queue up 8c2127"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent queue up",
+      "selectors": true,
+      "summary": "Move torrents one position up in the queue"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Useful after adding a torrent to a private tracker, or when `torrent show` reports a tracker as not_working. With --tracker, only those tracker URLs are contacted (qBittorrent 5.2+).",
+      "endpoints": [
+        "torrents/info",
+        "torrents/reannounce"
+      ],
+      "examples": [
+        "qbt-ai torrent reannounce 8c2127",
+        "qbt-ai torrent reannounce 8c2127 --tracker https://tracker.example/announce"
+      ],
+      "flags": [
+        {
+          "description": "Only announce to this tracker URL (repeatable; qBittorrent 5.2+)",
+          "name": "--tracker",
+          "type": "list"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent reannounce",
+      "selectors": true,
+      "summary": "Announce to trackers now instead of waiting for the next scheduled announce"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Use after `missingFiles` or `error` states, or when data was changed outside qBittorrent. The torrent goes through a checking state; `qbt-ai wait <hash> --until completed` returns when it is verified complete.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/recheck"
+      ],
+      "examples": [
+        "qbt-ai torrent recheck 8c2127"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent recheck",
+      "selectors": true,
+      "summary": "Re-verify downloaded data against the torrent's hashes"
+    },
+    {
+      "args": [
+        {
+          "description": "Torrent hash or unique prefix",
+          "name": "hash",
+          "repeatable": false,
+          "required": true
+        },
+        {
+          "description": "New display name",
+          "name": "name",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "Changes only the name shown in qBittorrent. Files on disk keep their names; use `torrent files rename` for those.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/rename"
+      ],
+      "examples": [
+        "qbt-ai torrent rename 8c2127 \"Debian 13.1 netinst\""
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent rename",
+      "selectors": false,
+      "summary": "Change the display name of a torrent"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Give at least one property flag; every flag given is applied to all selected torrents. Boolean properties take an explicit true or false, so the command is safe to repeat. Speed limits are bytes per second or `unlimited`. Share limits (--ratio-limit, --seeding-time-limit, --inactive-seeding-time-limit) take a value, `global` (follow the global setting), or `unlimited`; the ones you do not mention keep their current value. --category \"\" removes the category. --save-path and --download-path have no effect on torrents with automatic torrent management on; use `torrent move` or --auto-tmm false first.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/categories",
+        "torrents/setCategory",
+        "torrents/setAutoManagement",
+        "torrents/setForceStart",
+        "torrents/setSuperSeeding",
+        "torrents/toggleSequentialDownload",
+        "torrents/toggleFirstLastPiecePrio",
+        "torrents/setUploadLimit",
+        "torrents/setDownloadLimit",
+        "torrents/setShareLimits",
+        "torrents/setComment",
+        "torrents/setSavePath",
+        "torrents/setDownloadPath"
+      ],
+      "examples": [
+        "qbt-ai torrent set 8c2127 --category linux",
+        "qbt-ai torrent set 8c2127 --dl-limit 1048576 --up-limit unlimited",
+        "qbt-ai torrent set --category movies --ratio-limit 2.0 --share-limit-action stop --yes",
+        "qbt-ai torrent set 8c2127 --sequential true --first-last-piece true"
+      ],
+      "flags": [
+        {
+          "description": "Assign this category; an empty value removes the category",
+          "name": "--set-category",
+          "type": "string"
+        },
+        {
+          "description": "Automatic torrent management: true or false",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--auto-tmm",
+          "type": "string"
+        },
+        {
+          "description": "Ignore queue limits: true or false",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--force-start",
+          "type": "string"
+        },
+        {
+          "description": "Super seeding mode: true or false",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--super-seeding",
+          "type": "string"
+        },
+        {
+          "description": "Download pieces in order: true or false",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--sequential",
+          "type": "string"
+        },
+        {
+          "description": "Prioritize first and last pieces: true or false",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "name": "--first-last-piece",
+          "type": "string"
+        },
+        {
+          "description": "Upload limit in bytes per second, or `unlimited`",
+          "name": "--up-limit",
+          "type": "string"
+        },
+        {
+          "description": "Download limit in bytes per second, or `unlimited`",
+          "name": "--dl-limit",
+          "type": "string"
+        },
+        {
+          "description": "Ratio limit: a number, `global`, or `unlimited`",
+          "name": "--ratio-limit",
+          "type": "string"
+        },
+        {
+          "description": "Seeding time limit in seconds, `global`, or `unlimited`",
+          "name": "--seeding-time-limit",
+          "type": "string"
+        },
+        {
+          "description": "Inactive seeding time limit in seconds, `global`, or `unlimited`",
+          "name": "--inactive-seeding-time-limit",
+          "type": "string"
+        },
+        {
+          "description": "What to do when a share limit is reached",
+          "enum": [
+            "default",
+            "stop",
+            "remove",
+            "remove_with_content",
+            "enable_super_seeding"
+          ],
+          "name": "--share-limit-action",
+          "type": "string"
+        },
+        {
+          "description": "Torrent comment (qBittorrent 5.2+)",
+          "name": "--comment",
+          "type": "string"
+        },
+        {
+          "description": "Save path for torrents without automatic management",
+          "name": "--save-path",
+          "type": "string"
+        },
+        {
+          "description": "Path for incomplete data; an empty value disables it",
+          "name": "--download-path",
+          "type": "string"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent set",
+      "selectors": true,
+      "summary": "Change properties of torrents: category, limits, share limits, flags, paths, comment"
+    },
+    {
+      "args": [],
       "confirmation": "never",
       "description": "Everything `torrent list` reports plus average speeds, swarm totals, piece counts, and the tracker list with each tracker's status and message. This is the command for diagnosing a torrent that is not progressing. It makes two extra requests per torrent, so select narrowly.",
       "endpoints": [
@@ -328,6 +1010,194 @@
     },
     {
       "args": [],
+      "confirmation": "bulk",
+      "description": "Starting a torrent that is already running is harmless. To start regardless of queue limits use `torrent set --force-start true`.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/start"
+      ],
+      "examples": [
+        "qbt-ai torrent start 8c2127",
+        "qbt-ai torrent start --filter stopped --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent start",
+      "selectors": true,
+      "summary": "Start (resume) torrents"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "The torrent stays in the list with its data; nothing is deleted.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/stop"
+      ],
+      "examples": [
+        "qbt-ai torrent stop 8c2127",
+        "qbt-ai torrent stop --category movies --dry-run"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent stop",
+      "selectors": true,
+      "summary": "Stop (pause) torrents"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "Tags that do not exist yet are created. The --tag selector (singular) picks torrents; --tags (plural) is the list to apply.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/addTags",
+        "torrents/removeTags",
+        "torrents/setTags"
+      ],
+      "examples": [
+        "qbt-ai torrent tag add 8c2127 --tags keep,archive"
+      ],
+      "flags": [
+        {
+          "description": "Comma-separated tags (required)",
+          "name": "--tags",
+          "type": "list"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent tag add",
+      "selectors": true,
+      "summary": "Add tags to torrents"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "The tags stay in the tag list; use `tag delete` to remove them everywhere. The --tag selector (singular) picks torrents; --tags (plural) is the list to apply.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/addTags",
+        "torrents/removeTags",
+        "torrents/setTags"
+      ],
+      "examples": [
+        "qbt-ai torrent tag remove 8c2127 --tags keep,archive"
+      ],
+      "flags": [
+        {
+          "description": "Comma-separated tags (required)",
+          "name": "--tags",
+          "type": "list"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent tag remove",
+      "selectors": true,
+      "summary": "Remove tags from torrents"
+    },
+    {
+      "args": [],
+      "confirmation": "bulk",
+      "description": "An empty --tags value removes every tag from the selected torrents. The --tag selector (singular) picks torrents; --tags (plural) is the list to apply.",
+      "endpoints": [
+        "torrents/info",
+        "torrents/addTags",
+        "torrents/removeTags",
+        "torrents/setTags"
+      ],
+      "examples": [
+        "qbt-ai torrent tag set 8c2127 --tags keep,archive"
+      ],
+      "flags": [
+        {
+          "description": "Comma-separated tags (required)",
+          "name": "--tags",
+          "type": "list"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TorrentAction"
+      },
+      "path": "torrent tag set",
+      "selectors": true,
+      "summary": "Replace the tags of torrents with exactly the given set"
+    },
+    {
+      "args": [],
       "confirmation": "never",
       "description": "Reports the tool itself, not the server. For the qBittorrent version use `status`.",
       "endpoints": [],
@@ -344,6 +1214,54 @@
       "path": "version",
       "selectors": false,
       "summary": "Print the qbt-ai version"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Use this instead of polling `torrent list` in a loop. Conditions: `metadata` (a magnet has resolved), `completed` (download finished), `seeding` (finished and not stopped), `stopped`, `removed`, or `state:NAME` for an exact qBittorrent state such as state:stalledUP. All selected torrents must meet the condition unless --any is given.\n\nThe command fails fast instead of waiting for something that cannot happen: `wait_failed` when a torrent enters `error` or `missingFiles`, disappears, or is stopped while a download condition is awaited; `timeout` when --timeout seconds pass. Both errors carry the last observed state of every torrent in details.torrents, so no extra call is needed to see what happened.\n\nHere --timeout is the overall deadline for the wait (default 600; 0 checks once). The per-request timeout comes from QBT_AI_TIMEOUT or the profile.",
+      "endpoints": [
+        "torrents/info"
+      ],
+      "examples": [
+        "qbt-ai wait 8c2127 --until completed --timeout 3600",
+        "qbt-ai wait 8c2127 --until metadata --timeout 120",
+        "qbt-ai wait --category linux --until seeding --any",
+        "qbt-ai wait 8c2127 --until removed --timeout 30"
+      ],
+      "flags": [
+        {
+          "description": "Condition to wait for: metadata, completed, seeding, stopped, removed, or state:NAME (required)",
+          "name": "--until",
+          "type": "string"
+        },
+        {
+          "default": "600",
+          "description": "Overall deadline in seconds; 0 checks once and returns",
+          "env": "QBT_AI_TIMEOUT",
+          "name": "--timeout",
+          "type": "int"
+        },
+        {
+          "default": "2",
+          "description": "Seconds between checks",
+          "name": "--interval",
+          "type": "int"
+        },
+        {
+          "description": "Return as soon as one selected torrent meets the condition",
+          "name": "--any",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/WaitResult"
+      },
+      "path": "wait",
+      "selectors": true,
+      "summary": "Block until the selected torrents reach a condition, with a timeout"
     }
   ],
   "contract_version": 1,
@@ -405,6 +1323,55 @@
         "dry_run",
         "count",
         "items"
+      ],
+      "type": "object"
+    },
+    "AddedTorrent": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "description": "Why the source failed; null otherwise.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hash": {
+          "description": "Torrent hash; null only when status is pending or failed and the hash could not be determined.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Name from the .torrent file or the magnet link's dn parameter; null when unknown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "The magnet link, URL, or file path as given.",
+          "type": "string"
+        },
+        "status": {
+          "description": "added: now in qBittorrent. duplicate: was already there, nothing changed. failed: qBittorrent rejected it. pending: qBittorrent accepted a URL and is still fetching the .torrent file. would_add: dry run.",
+          "enum": [
+            "added",
+            "duplicate",
+            "failed",
+            "pending",
+            "would_add"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "hash",
+        "name",
+        "status",
+        "error"
       ],
       "type": "object"
     },
@@ -757,6 +1724,43 @@
       },
       "required": [
         "error"
+      ],
+      "type": "object"
+    },
+    "FileWritten": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "hash": {
+          "description": "Torrent the file belongs to; null when not applicable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Absolute path of the file that was written.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Bytes written.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action",
+        "hash",
+        "name",
+        "path",
+        "size"
       ],
       "type": "object"
     },
@@ -1546,6 +2550,60 @@
       ],
       "type": "object"
     },
+    "TorrentAdd": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "added": {
+          "description": "One entry per source, in the order given.",
+          "items": {
+            "$ref": "#/definitions/AddedTorrent"
+          },
+          "type": "array"
+        },
+        "count": {
+          "description": "Number of torrents added by this call.",
+          "type": "integer"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "duplicate_count": {
+          "type": "integer"
+        },
+        "failed_count": {
+          "type": "integer"
+        },
+        "hashes": {
+          "description": "Hashes of the torrents added by this call, ready to pass to wait.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {},
+          "description": "Options applied to the added torrents.",
+          "type": "object"
+        },
+        "pending_count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action",
+        "dry_run",
+        "count",
+        "hashes",
+        "duplicate_count",
+        "failed_count",
+        "pending_count",
+        "added"
+      ],
+      "type": "object"
+    },
     "TorrentCount": {
       "additionalProperties": false,
       "properties": {
@@ -2226,6 +3284,88 @@
         "os",
         "arch",
         "min_server_version"
+      ],
+      "type": "object"
+    },
+    "WaitResult": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "elapsed_seconds": {
+          "type": "integer"
+        },
+        "reached": {
+          "description": "Always true in a success document; a wait that does not reach its condition fails with timeout or wait_failed.",
+          "type": "boolean"
+        },
+        "torrents": {
+          "items": {
+            "$ref": "#/definitions/WaitTorrent"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "condition",
+        "reached",
+        "elapsed_seconds",
+        "torrents"
+      ],
+      "type": "object"
+    },
+    "WaitTorrent": {
+      "additionalProperties": false,
+      "properties": {
+        "content_path": {
+          "type": "string"
+        },
+        "dl_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "eta_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "has_metadata": {
+          "type": "boolean"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "num_seeds": {
+          "type": "integer"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "satisfied": {
+          "description": "Whether this torrent meets the condition.",
+          "type": "boolean"
+        },
+        "state": {
+          "description": "qBittorrent state name, or \"removed\" when the torrent no longer exists.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hash",
+        "name",
+        "state",
+        "progress",
+        "dl_speed",
+        "eta_seconds",
+        "num_seeds",
+        "has_metadata",
+        "content_path",
+        "satisfied"
       ],
       "type": "object"
     }

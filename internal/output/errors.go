@@ -95,10 +95,13 @@ func (e *Error) WithDetail(key string, value any) *Error {
 	return e
 }
 
-// AsError converts any error into an *Error. Errors that are not already an
-// *Error become `internal`, because every expected failure is supposed to be
-// classified where it happens.
+// AsError converts any error into an *Error; a nil error stays nil. Errors
+// that are not already an *Error become `internal`, because every expected
+// failure is supposed to be classified where it happens.
 func AsError(err error) *Error {
+	if err == nil {
+		return nil
+	}
 	var e *Error
 	if errors.As(err, &e) {
 		if e.Hint == "" {

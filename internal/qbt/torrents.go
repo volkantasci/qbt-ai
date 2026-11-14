@@ -275,3 +275,45 @@ func (c *Client) TorrentsPost(ctx context.Context, action string, hashes []strin
 	_, err := c.Post(ctx, "torrents/"+action, form)
 	return err
 }
+
+// AddResponse mirrors the JSON that torrents/add returns on qBittorrent 5.2
+// and later. Older releases answer "Ok." or "Fails.".
+type AddResponse struct {
+	AddedTorrentIDs []string `json:"added_torrent_ids"`
+	SuccessCount    int      `json:"success_count"`
+	FailureCount    int      `json:"failure_count"`
+	PendingCount    int      `json:"pending_count"`
+	// Legacy is true when the server answered with the pre-5.2 text reply.
+	Legacy bool `json:"-"`
+}
+
+// AddTorrent calls torrents/add with either a URL/magnet or file content.
+func (c *Client) AddTorrent(ctx context.Context, link string, file *Upload, opts url.Values) (*AddResponse, error) {
+	fields := url.Values{}
+	for k, v := range opts {
+		fields[k] = v
+	}
+	var files []Upload
+	if file != nil {
+		files = []Upload{*file}
+	} else {
+		fields.Set("urls", link)
+	}
+	body, err := c.PostMultipart(ctx, "torrents/add", fields, files)
+	if err != nil {
+		return nil, err
+	}
+	text := strings.TrimSpace(string(body))
+	if text == "Fails." {
+		return nil, c.classify("torrents/add", 409, nil)
+	}
+	out := &AddResponse{}
+	if !strings.HasPrefix(text, "{") {
+		out.Legacy = true
+		return out, nil
+	}
+	if err := decode("torrents/add", body, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
