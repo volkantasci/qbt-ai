@@ -1,6 +1,482 @@
 {
   "commands": [
     {
+      "args": [],
+      "confirmation": "always",
+      "description": "If this profile authenticates with the API key, it stops working after this command. Make sure a username and password are available first.",
+      "endpoints": [
+        "app/deleteAPIKey"
+      ],
+      "examples": [
+        "qbt-ai app api-key delete --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.2.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app api-key delete",
+      "selectors": false,
+      "summary": "Delete the WebUI API key so that only username and password can log in"
+    },
+    {
+      "args": [],
+      "confirmation": "always",
+      "description": "The old key stops working immediately. Exactly one of --save or --reveal is required, because a rotated key that is neither stored nor shown would be lost. --save writes the new key into the active profile (or into the file its api_key_file points at) and prints nothing secret. --reveal prints the key in `result.api_key`; this is the only command that can output a credential.",
+      "endpoints": [
+        "app/rotateAPIKey"
+      ],
+      "examples": [
+        "qbt-ai app api-key rotate --save --yes",
+        "qbt-ai app api-key rotate --reveal --yes"
+      ],
+      "flags": [
+        {
+          "description": "Store the new key in the active profile",
+          "name": "--save",
+          "type": "bool"
+        },
+        {
+          "description": "Print the new key in the result",
+          "name": "--reveal",
+          "type": "bool"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.2.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app api-key rotate",
+      "selectors": false,
+      "summary": "Generate a new WebUI API key, replacing the current one"
+    },
+    {
+      "args": [
+        {
+          "description": "Key to read (default: all)",
+          "name": "key",
+          "repeatable": true,
+          "required": false
+        }
+      ],
+      "confirmation": "never",
+      "description": "A key/value store that the WebUI uses for its own state. Useful only when a tool wants to share state through the server.",
+      "endpoints": [
+        "clientdata/load"
+      ],
+      "examples": [
+        "qbt-ai app clientdata get",
+        "qbt-ai app clientdata get my_key"
+      ],
+      "flags": [],
+      "min_version": "5.2.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/ClientData"
+      },
+      "path": "app clientdata get",
+      "selectors": false,
+      "summary": "Read the WebUI's client data store"
+    },
+    {
+      "args": [
+        {
+          "description": "Assignment",
+          "name": "key=value",
+          "repeatable": true,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "Each argument is key=value with the value read as JSON when it parses as JSON, else as text. A value of null deletes the key.",
+      "endpoints": [
+        "clientdata/store"
+      ],
+      "examples": [
+        "qbt-ai app clientdata set my_key='{\"a\":1}'"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.2.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app clientdata set",
+      "selectors": false,
+      "summary": "Write keys to the WebUI's client data store"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Cookie values are session credentials for other sites and are redacted unless --show-secrets is given.",
+      "endpoints": [
+        "app/cookies"
+      ],
+      "examples": [
+        "qbt-ai app cookies list"
+      ],
+      "flags": [
+        {
+          "description": "Print cookie values instead of redacting them",
+          "name": "--show-secrets",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.1.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/CookieList"
+      },
+      "path": "app cookies list",
+      "selectors": false,
+      "summary": "List the cookies qBittorrent sends when it fetches .torrent files and RSS feeds"
+    },
+    {
+      "args": [],
+      "confirmation": "always",
+      "description": "Replaces every stored cookie with the contents of --file: a JSON array of objects with `name`, `domain`, `path`, `value`, and optionally `expires_at` (RFC 3339). Use --clear to remove all cookies. This is how to give qBittorrent a login for a private tracker's .torrent downloads.",
+      "endpoints": [
+        "app/cookies",
+        "app/setCookies"
+      ],
+      "examples": [
+        "qbt-ai app cookies set --file cookies.json --yes",
+        "qbt-ai app cookies set --clear --yes"
+      ],
+      "flags": [
+        {
+          "description": "JSON file with the new cookie list",
+          "name": "--file",
+          "type": "string"
+        },
+        {
+          "description": "Remove every cookie",
+          "name": "--clear",
+          "type": "bool"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.1.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app cookies set",
+      "selectors": false,
+      "summary": "Replace the cookie list"
+    },
+    {
+      "args": [
+        {
+          "description": "Absolute path on the server",
+          "name": "path",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "`status` reports the free space of the default save path on every version; this command answers for any path.",
+      "endpoints": [
+        "app/getFreeSpaceAtPath"
+      ],
+      "examples": [
+        "qbt-ai app free-space /downloads"
+      ],
+      "flags": [],
+      "min_version": "5.3.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/FreeSpace"
+      },
+      "path": "app free-space",
+      "selectors": false,
+      "summary": "Show the free disk space at a path on the server"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "endpoints": [
+        "app/version",
+        "app/webapiVersion",
+        "app/buildInfo",
+        "app/processInfo",
+        "app/defaultSavePath"
+      ],
+      "examples": [
+        "qbt-ai app info"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/AppInfo"
+      },
+      "path": "app info",
+      "selectors": false,
+      "summary": "Show qBittorrent's version, build libraries, start time, and default save path"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Use the `id` of an interface as the value of the current_network_interface preference to bind qBittorrent to it (for example a VPN interface).",
+      "endpoints": [
+        "app/networkInterfaceList",
+        "app/networkInterfaceAddressList"
+      ],
+      "examples": [
+        "qbt-ai app interfaces",
+        "qbt-ai app interfaces --addresses tun0"
+      ],
+      "flags": [
+        {
+          "description": "Also list the IP addresses of this interface id",
+          "name": "--addresses",
+          "type": "string"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/InterfaceList"
+      },
+      "path": "app interfaces",
+      "selectors": false,
+      "summary": "List the server's network interfaces, optionally with the addresses of one"
+    },
+    {
+      "args": [
+        {
+          "description": "Absolute directory on the server",
+          "name": "path",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "never",
+      "description": "Shows what the server sees, which is what matters for save paths. The path must be absolute. Use it to find or verify a directory before `torrent move`, `torrent add --save-path`, or `category create --save-path`.",
+      "endpoints": [
+        "app/getDirectoryContent"
+      ],
+      "examples": [
+        "qbt-ai app ls /downloads",
+        "qbt-ai app ls /downloads --mode dirs"
+      ],
+      "flags": [
+        {
+          "default": "all",
+          "description": "What to list: all, dirs, or files",
+          "enum": [
+            "all",
+            "dirs",
+            "files"
+          ],
+          "name": "--mode",
+          "type": "string"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/DirListing"
+      },
+      "path": "app ls",
+      "selectors": false,
+      "summary": "List a directory on the qBittorrent server"
+    },
+    {
+      "args": [
+        {
+          "description": "Preference name",
+          "name": "key",
+          "repeatable": true,
+          "required": false
+        }
+      ],
+      "confirmation": "never",
+      "description": "With no arguments, returns every preference (about 200 keys). Name the keys you need to keep the output small. Keys and values are qBittorrent's own. Values that are credentials are redacted unless --show-secrets is given. Frequently used keys: save_path, temp_path, temp_path_enabled, max_active_downloads, max_active_torrents, queueing_enabled, max_ratio, max_ratio_enabled, max_seeding_time, listen_port, dht, pex, lsd, rss_processing_enabled, rss_auto_downloading_enabled, auto_tmm_enabled, use_subcategories.",
+      "endpoints": [
+        "app/preferences"
+      ],
+      "examples": [
+        "qbt-ai app prefs get save_path max_active_downloads",
+        "qbt-ai app prefs get"
+      ],
+      "flags": [
+        {
+          "description": "Do not redact passwords and keys",
+          "name": "--show-secrets",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Preferences"
+      },
+      "path": "app prefs get",
+      "selectors": false,
+      "summary": "Read qBittorrent preferences"
+    },
+    {
+      "args": [
+        {
+          "description": "Preference assignment",
+          "name": "key=value",
+          "repeatable": true,
+          "required": true
+        }
+      ],
+      "confirmation": "always",
+      "description": "Each argument is key=value. The value is read as JSON when it parses as JSON (true, 42, \"text\", {\"a\":1}) and as plain text otherwise, so `save_path=/downloads` and `dht=false` both work. An unknown key or a value of the wrong type is rejected before anything is sent (qBittorrent itself would ignore it silently). Always needs --yes; the confirmation and --dry-run show each key's current and new value.",
+      "endpoints": [
+        "app/preferences",
+        "app/setPreferences"
+      ],
+      "examples": [
+        "qbt-ai app prefs set max_active_downloads=5 --dry-run",
+        "qbt-ai app prefs set save_path=/downloads temp_path_enabled=true --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app prefs set",
+      "selectors": false,
+      "summary": "Change qBittorrent preferences"
+    },
+    {
+      "args": [],
+      "confirmation": "always",
+      "description": "The server process exits. It cannot be started again through this tool: someone has to start it on the machine. Get the user's explicit approval first.",
+      "endpoints": [
+        "app/shutdown"
+      ],
+      "examples": [
+        "qbt-ai app shutdown --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app shutdown",
+      "selectors": false,
+      "summary": "Shut qBittorrent down"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "Success means the request was accepted, not that the mail arrived; check `log main` for SMTP errors.",
+      "endpoints": [
+        "app/sendTestEmail"
+      ],
+      "examples": [
+        "qbt-ai app test-email"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "app test-email",
+      "selectors": false,
+      "summary": "Send a test email with the configured notification settings"
+    },
+    {
       "args": [
         {
           "description": "Category name",
@@ -2323,6 +2799,276 @@
     {
       "args": [],
       "confirmation": "never",
+      "endpoints": [
+        "transfer/speedLimitsMode"
+      ],
+      "examples": [
+        "qbt-ai transfer alt-speed get"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/AltSpeed"
+      },
+      "path": "transfer alt-speed get",
+      "selectors": false,
+      "summary": "Show whether alternative speed limits are in force"
+    },
+    {
+      "args": [
+        {
+          "description": "on or off",
+          "name": "mode",
+          "repeatable": false,
+          "required": true
+        }
+      ],
+      "confirmation": "always",
+      "description": "With `on`, the alternative limits from `transfer limits get` replace the regular ones. Setting the mode it already has is harmless. Needs --yes because it changes a global setting.",
+      "endpoints": [
+        "transfer/speedLimitsMode",
+        "transfer/setSpeedLimitsMode"
+      ],
+      "examples": [
+        "qbt-ai transfer alt-speed set on --yes",
+        "qbt-ai transfer alt-speed set off --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "transfer alt-speed set",
+      "selectors": false,
+      "summary": "Turn alternative speed limits on or off"
+    },
+    {
+      "args": [
+        {
+          "description": "Peer address as ip:port",
+          "name": "peer",
+          "repeatable": true,
+          "required": true
+        }
+      ],
+      "confirmation": "always",
+      "description": "The addresses are added to qBittorrent's banned IP list and stay banned until removed from the `banned_IPs` preference. Peer addresses come from `torrent peers list` (the `address` field).",
+      "endpoints": [
+        "transfer/banPeers"
+      ],
+      "examples": [
+        "qbt-ai transfer ban-peers 203.0.113.7:51413 --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "transfer ban-peers",
+      "selectors": false,
+      "summary": "Ban peer IP addresses permanently"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "description": "`connection_status` firewalled means qBittorrent cannot accept incoming connections; downloads work but find fewer peers.",
+      "endpoints": [
+        "transfer/info",
+        "transfer/speedLimitsMode"
+      ],
+      "examples": [
+        "qbt-ai transfer info"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/TransferInfo"
+      },
+      "path": "transfer info",
+      "selectors": false,
+      "summary": "Show global transfer speeds, session totals, and the limits in force"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "endpoints": [
+        "transfer/getSpeedLimits",
+        "transfer/downloadLimit",
+        "transfer/uploadLimit",
+        "app/preferences",
+        "transfer/speedLimitsMode"
+      ],
+      "examples": [
+        "qbt-ai transfer limits get"
+      ],
+      "flags": [],
+      "min_version": "5.0.0",
+      "mutating": false,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/SpeedLimits"
+      },
+      "path": "transfer limits get",
+      "selectors": false,
+      "summary": "Show the global speed limits, regular and alternative"
+    },
+    {
+      "args": [],
+      "confirmation": "always",
+      "description": "Limits are bytes per second or `unlimited`. --dl and --up are the regular limits; --alt-dl and --alt-up apply while alternative speed mode is on (`transfer alt-speed set on`). Limits not mentioned are left alone. This changes a global setting, so it needs --yes; the confirmation shows each limit's old and new value.",
+      "endpoints": [
+        "transfer/getSpeedLimits",
+        "transfer/setSpeedLimits",
+        "transfer/setDownloadLimit",
+        "transfer/setUploadLimit",
+        "transfer/downloadLimit",
+        "transfer/uploadLimit",
+        "app/preferences",
+        "app/setPreferences",
+        "transfer/speedLimitsMode"
+      ],
+      "examples": [
+        "qbt-ai transfer limits set --dl 10485760 --up 1048576 --yes",
+        "qbt-ai transfer limits set --dl unlimited --dry-run"
+      ],
+      "flags": [
+        {
+          "description": "Regular download limit in bytes per second, or `unlimited`",
+          "name": "--dl",
+          "type": "string"
+        },
+        {
+          "description": "Regular upload limit in bytes per second, or `unlimited`",
+          "name": "--up",
+          "type": "string"
+        },
+        {
+          "description": "Alternative download limit in bytes per second, or `unlimited`",
+          "name": "--alt-dl",
+          "type": "string"
+        },
+        {
+          "description": "Alternative upload limit in bytes per second, or `unlimited`",
+          "name": "--alt-up",
+          "type": "string"
+        },
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.0.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "transfer limits set",
+      "selectors": false,
+      "summary": "Change the global speed limits"
+    },
+    {
+      "args": [],
+      "confirmation": "always",
+      "description": "Individual torrents keep their own started/stopped state and continue when the session is resumed with `transfer resume`. `status` reports `session_paused`.",
+      "endpoints": [
+        "transfer/pauseSession"
+      ],
+      "examples": [
+        "qbt-ai transfer pause --yes"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.3.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "transfer pause",
+      "selectors": false,
+      "summary": "Pause the whole session: every torrent stops transferring"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
+      "endpoints": [
+        "transfer/resumeSession"
+      ],
+      "examples": [
+        "qbt-ai transfer resume"
+      ],
+      "flags": [
+        {
+          "description": "Confirm the operation. Required when `confirmation` is `always`, or `bulk` with a non-hash selector",
+          "name": "--yes",
+          "type": "bool"
+        },
+        {
+          "description": "Show what would be done without sending anything",
+          "name": "--dry-run",
+          "type": "bool"
+        }
+      ],
+      "min_version": "5.3.0",
+      "mutating": true,
+      "offline": false,
+      "output": {
+        "$ref": "#/definitions/Action"
+      },
+      "path": "transfer resume",
+      "selectors": false,
+      "summary": "Resume a paused session"
+    },
+    {
+      "args": [],
+      "confirmation": "never",
       "description": "Reports the tool itself, not the server. For the qBittorrent version use `status`.",
       "endpoints": [],
       "examples": [
@@ -2499,6 +3245,51 @@
       ],
       "type": "object"
     },
+    "AltSpeed": {
+      "additionalProperties": false,
+      "properties": {
+        "alt_speed_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "alt_speed_enabled"
+      ],
+      "type": "object"
+    },
+    "AppInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "app_version": {
+          "type": "string"
+        },
+        "build": {
+          "$ref": "#/definitions/BuildInfo"
+        },
+        "default_save_path": {
+          "type": "string"
+        },
+        "launched_at": {
+          "description": "When qBittorrent started; null on servers older than 5.2.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "webapi_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app_version",
+        "webapi_version",
+        "build",
+        "launched_at",
+        "default_save_path"
+      ],
+      "type": "object"
+    },
     "Arg": {
       "additionalProperties": false,
       "properties": {
@@ -2520,6 +3311,46 @@
         "required",
         "repeatable",
         "description"
+      ],
+      "type": "object"
+    },
+    "BuildInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "bitness": {
+          "type": "integer"
+        },
+        "boost": {
+          "type": "string"
+        },
+        "libtorrent": {
+          "type": "string"
+        },
+        "openssl": {
+          "type": "string"
+        },
+        "platform": {
+          "description": "null on servers that do not report it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qt": {
+          "type": "string"
+        },
+        "zlib": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "qt",
+        "libtorrent",
+        "boost",
+        "openssl",
+        "zlib",
+        "bitness",
+        "platform"
       ],
       "type": "object"
     },
@@ -2603,6 +3434,23 @@
         "key",
         "from",
         "to"
+      ],
+      "type": "object"
+    },
+    "ClientData": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "data": {
+          "additionalProperties": {},
+          "type": "object"
+        }
+      },
+      "required": [
+        "count",
+        "data"
       ],
       "type": "object"
     },
@@ -2820,6 +3668,107 @@
       ],
       "type": "object"
     },
+    "Cookie": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "expires_at": {
+          "description": "null for a cookie without expiry.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {
+          "description": "\"<redacted>\" unless --show-secrets is given.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "domain",
+        "path",
+        "value",
+        "expires_at"
+      ],
+      "type": "object"
+    },
+    "CookieList": {
+      "additionalProperties": false,
+      "properties": {
+        "cookies": {
+          "items": {
+            "$ref": "#/definitions/Cookie"
+          },
+          "type": "array"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count",
+        "cookies"
+      ],
+      "type": "object"
+    },
+    "DirEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Absolute path on the server.",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "dir",
+            "file"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "DirListing": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/definitions/DirEntry"
+          },
+          "type": "array"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "count",
+        "entries"
+      ],
+      "type": "object"
+    },
     "EffectiveConfig": {
       "additionalProperties": false,
       "properties": {
@@ -2986,6 +3935,53 @@
       ],
       "type": "object"
     },
+    "FreeSpace": {
+      "additionalProperties": false,
+      "properties": {
+        "free_space": {
+          "description": "Bytes free on the disk that holds the path.",
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "free_space"
+      ],
+      "type": "object"
+    },
+    "InterfaceList": {
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "description": "With --addresses: the IP addresses of that interface. null otherwise.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "count": {
+          "type": "integer"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/definitions/NetInterface"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "interfaces",
+        "addresses"
+      ],
+      "type": "object"
+    },
     "MetadataFile": {
       "additionalProperties": false,
       "properties": {
@@ -3035,6 +4031,24 @@
       "required": [
         "url",
         "tier"
+      ],
+      "type": "object"
+    },
+    "NetInterface": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "System name, the value to use for the current_network_interface preference.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Human-readable name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "id"
       ],
       "type": "object"
     },
@@ -3117,6 +4131,32 @@
         "uploaded",
         "relevance",
         "contribution"
+      ],
+      "type": "object"
+    },
+    "Preferences": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "preferences": {
+          "additionalProperties": {},
+          "description": "qBittorrent's own preference names and values, unmodified except for redaction.",
+          "type": "object"
+        },
+        "redacted": {
+          "description": "Keys whose values were replaced with \"<redacted>\" because they are secrets.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "preferences",
+        "redacted"
       ],
       "type": "object"
     },
@@ -3357,6 +4397,51 @@
       "required": [
         "selector",
         "description"
+      ],
+      "type": "object"
+    },
+    "SpeedLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "alt_dl_limit": {
+          "description": "Alternative download limit, used while alt_speed_enabled; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "alt_speed_enabled": {
+          "description": "Whether the alternative limits are the ones in force.",
+          "type": "boolean"
+        },
+        "alt_up_limit": {
+          "description": "Alternative upload limit; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dl_limit": {
+          "description": "Regular global download limit, bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "up_limit": {
+          "description": "Regular global upload limit, bytes per second; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "dl_limit",
+        "up_limit",
+        "alt_dl_limit",
+        "alt_up_limit",
+        "alt_speed_enabled"
       ],
       "type": "object"
     },
@@ -4987,6 +6072,82 @@
         "num_leeches",
         "num_downloaded",
         "next_announce_at"
+      ],
+      "type": "object"
+    },
+    "TransferInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "alt_speed_enabled": {
+          "type": "boolean"
+        },
+        "connection_status": {
+          "enum": [
+            "connected",
+            "firewalled",
+            "disconnected"
+          ],
+          "type": "string"
+        },
+        "dht_nodes": {
+          "type": "integer"
+        },
+        "dl_limit": {
+          "description": "Download limit in force right now (the alternative one when alt_speed_enabled); null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dl_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        },
+        "external_address_v4": {
+          "description": "Last detected public IPv4 address; null when unknown.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "external_address_v6": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session_downloaded": {
+          "description": "Bytes downloaded since qBittorrent started.",
+          "type": "integer"
+        },
+        "session_uploaded": {
+          "description": "Bytes uploaded since qBittorrent started.",
+          "type": "integer"
+        },
+        "up_limit": {
+          "description": "Upload limit in force right now; null means unlimited.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "up_speed": {
+          "description": "Bytes per second.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "connection_status",
+        "dht_nodes",
+        "dl_speed",
+        "up_speed",
+        "session_downloaded",
+        "session_uploaded",
+        "dl_limit",
+        "up_limit",
+        "alt_speed_enabled",
+        "external_address_v4",
+        "external_address_v6"
       ],
       "type": "object"
     },

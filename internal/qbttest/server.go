@@ -249,7 +249,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h, ok := s.handlers[endpoint]
-	if !ok || s.Missing[endpoint] {
+	if !ok || s.Missing[endpoint] || !s.hasEndpoint(endpoint) {
 		text(w, http.StatusNotFound, "Endpoint does not exist")
 		return
 	}
@@ -394,6 +394,6 @@ func defaultPrefs() map[string]any {
 		"web_ui_username": "admin", "web_ui_api_key": "qbt_testkey", "proxy_password": "proxysecret",
 		"mail_notification_password": "", "dyndns_password": "", "proxy_username": "",
 		"rss_processing_enabled": false, "rss_auto_downloading_enabled": false,
-		"max_ratio_enabled": false, "max_ratio": -1, "scan_dirs": map[string]any{},
+		"max_ratio_enabled": false, "max_ratio": -1, "scan_dirs": map[string]any{}, "banned_IPs": "",
 	}
 }
