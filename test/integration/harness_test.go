@@ -504,8 +504,13 @@ func torrents(doc map[string]any) []map[string]any {
 // run, with the reason. Everything else must be exercised against the real
 // server, or the suite fails.
 var notCovered = map[string]string{
-	"torrent ssl set": "needs an SSL torrent and a matching certificate chain; the request format is covered by the unit tests",
+	"torrent ssl set":      "needs an SSL torrent and a matching certificate chain; the request format is covered by the unit tests",
+	"search plugin update": "makes qBittorrent contact its plugin update server; this suite causes no traffic outside the container",
 }
+
+// sessionBound lists the commands that cannot succeed when qBittorrent keeps
+// search jobs per login session and the suite uses password login.
+var sessionBound = map[string]bool{"search start": true, "search results": true, "search stop": true, "search delete": true}
 
 func reportCoverage() int {
 	var missing []string
@@ -517,6 +522,9 @@ func reportCoverage() int {
 			continue
 		}
 		if v := env.validator.MinVersion(p); v != "" && !atLeast(v) {
+			continue
+		}
+		if sessionBound[p] && !persistentJobs() {
 			continue
 		}
 		missing = append(missing, p)

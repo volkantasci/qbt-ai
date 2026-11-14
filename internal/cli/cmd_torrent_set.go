@@ -54,7 +54,7 @@ var _ = register(func() []*Spec {
 				fs.String("ratio-limit", "", "Ratio limit: a number, `global`, or `unlimited`")
 				fs.String("seeding-time-limit", "", "Seeding time limit in seconds, `global`, or `unlimited`")
 				fs.String("inactive-seeding-time-limit", "", "Inactive seeding time limit in seconds, `global`, or `unlimited`")
-				fs.String("share-limit-action", "", "What to do when a share limit is reached")
+				fs.String("share-limit-action", "", "What to do when a share limit is reached (qBittorrent 5.2+)")
 				fs.String("comment", "", "Torrent comment (qBittorrent 5.2+)")
 				fs.String("save-path", "", "Save path for torrents without automatic management")
 				fs.String("download-path", "", "Path for incomplete data; an empty value disables it")
@@ -263,6 +263,12 @@ func runTorrentSet(c *Ctx) (any, error) {
 	}
 	if len(shareDesc) > 0 {
 		steps = append(steps, step{"share_limits", shareDesc, func(client *qbt.Client, sel []qbt.Torrent) error {
+			if share.action != nil {
+				// Older servers accept the parameter and ignore it.
+				if err := client.Require(c, "5.2.0", "`torrent set --share-limit-action`"); err != nil {
+					return err
+				}
+			}
 			// Group torrents that end up with identical parameters.
 			groups := map[string][]string{}
 			forms := map[string]url.Values{}

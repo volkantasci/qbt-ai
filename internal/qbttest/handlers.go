@@ -1,7 +1,9 @@
 package qbttest
 
 import (
+	"encoding/json"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -105,10 +107,19 @@ func handleTorrentsInfo(s *Server, c *Call) (int, any) {
 }
 
 func handleMainData(s *Server, c *Call) (int, any) {
-	s.rid++
-	torrents := map[string]any{}
+	// Snapshot the torrents as plain JSON so that later changes to the live
+	// objects can be diffed against it.
+	current := map[string]map[string]any{}
 	for _, t := range s.Torrents {
-		torrents[t["hash"].(string)] = t
+		raw, _ := json.Marshal(t)
+		var copyOf map[string]any
+		_ = json.Unmarshal(raw, &copyOf)
+		for k := range copyOf {
+			if strings.HasPrefix(k, "_") {
+				delete(copyOf, k)
+			}
+		}
+		current[t["hash"].(string)] = copyOf
 	}
 	paused, _ := s.State["session_paused"].(bool)
 	alt, _ := s.State["alt_speed"].(bool)
@@ -124,10 +135,89 @@ func handleMainData(s *Server, c *Call) (int, any) {
 	if !s.versionAtLeast(5, 3) {
 		delete(state, "session_state")
 	}
-	return 200, map[string]any{
-		"rid": s.rid, "full_update": true, "torrents": torrents,
-		"categories": s.Categories, "tags": s.Tags, "server_state": state,
+
+	// What was last sent is remembered per login session, as in the real
+	// server: a new session always gets a full snapshot.
+	key := "@" + c.Session
+	previous, _ := s.State["md_snapshot"+key].(map[string]map[string]any)
+	prevState, _ := s.State["md_state"+key].(map[string]any)
+	prevTags, _ := s.State["md_tags"+key].([]string)
+	lastRID, _ := s.State["md_rid"+key].(int)
+	rid := asInt(c.Params.Get("rid")).(int)
+	delta := previous != nil && rid > 0 && rid == lastRID
+	lastRID++
+	s.State["md_rid"+key] = lastRID
+	s.State["md_snapshot"+key], s.State["md_state"+key] = current, state
+	s.State["md_tags"+key] = append([]string{}, s.Tags...)
+
+	if !delta {
+		return 200, map[string]any{
+			"rid": lastRID, "full_update": true, "torrents": current,
+			"categories": s.Categories, "tags": s.Tags, "server_state": state,
+		}
 	}
+	out := map[string]any{"rid": lastRID}
+	changed := map[string]map[string]any{}
+	for hash, now := range current {
+		before, existed := previous[hash]
+		if !existed {
+			changed[hash] = now
+			continue
+		}
+		diff := map[string]any{}
+		for k, v := range now {
+			a, _ := json.Marshal(v)
+			b, _ := json.Marshal(before[k])
+			if string(a) != string(b) {
+				diff[k] = v
+			}
+		}
+		if len(diff) > 0 {
+			changed[hash] = diff
+		}
+	}
+	if len(changed) > 0 {
+		out["torrents"] = changed
+	}
+	var removed []string
+	for hash := range previous {
+		if _, still := current[hash]; !still {
+			removed = append(removed, hash)
+		}
+	}
+	if len(removed) > 0 {
+		sort.Strings(removed)
+		out["torrents_removed"] = removed
+	}
+	var addedTags, removedTags []string
+	for _, t := range s.Tags {
+		if !containsStr(prevTags, t) {
+			addedTags = append(addedTags, t)
+		}
+	}
+	for _, t := range prevTags {
+		if !containsStr(s.Tags, t) {
+			removedTags = append(removedTags, t)
+		}
+	}
+	if len(addedTags) > 0 {
+		out["tags"] = addedTags
+	}
+	if len(removedTags) > 0 {
+		out["tags_removed"] = removedTags
+	}
+	stateDiff := map[string]any{}
+	for k, v := range state {
+		a, _ := json.Marshal(v)
+		b, _ := json.Marshal(prevState[k])
+		if string(a) != string(b) {
+			stateDiff[k] = v
+		}
+	}
+	if len(stateDiff) > 0 {
+		out["server_state"] = stateDiff
+	}
+	return 200, out
 }
 
 func (s *Server) versionAtLeast(major, minor int) bool {

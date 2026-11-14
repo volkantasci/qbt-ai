@@ -83,8 +83,13 @@ func TestTorrentLifecycle(t *testing.T) {
 
 	// Properties.
 	q(t, "torrent", "set", tor.hash, "--dl-limit", "1048576", "--up-limit", "524288", "--ratio-limit", "2.5",
-		"--seeding-time-limit", "7200", "--share-limit-action", "stop", "--sequential", "true", "--first-last-piece", "true",
+		"--seeding-time-limit", "7200", "--sequential", "true", "--first-last-piece", "true",
 		"--force-start", "true", "--super-seeding", "true", "--auto-tmm", "false").ok()
+	if atLeast("5.2.0") {
+		q(t, "torrent", "set", tor.hash, "--share-limit-action", "stop").ok()
+	} else {
+		q(t, "torrent", "set", tor.hash, "--share-limit-action", "stop").fails("unsupported", 13)
+	}
 	after := torrents(q(t, "torrent", "list", tor.hash).ok())[0]
 	checks := map[string]any{
 		"dl_limit": 1048576.0, "up_limit": 524288.0, "ratio_limit": 2.5, "ratio_limit_mode": "custom",
@@ -92,7 +97,7 @@ func TestTorrentLifecycle(t *testing.T) {
 		"inactive_seeding_time_limit_mode": "global", "sequential_download": true,
 		"first_last_piece_priority": true, "force_start": true, "super_seeding": true, "auto_tmm": false,
 	}
-	if atLeast("5.1.0") {
+	if atLeast("5.2.0") {
 		checks["share_limit_action"] = "stop"
 	}
 	eventually(t, "the properties given to `torrent set` to be reported back", func() bool {

@@ -73,7 +73,7 @@ type Torrent struct {
 	EffectiveRatioLimit             *float64 `json:"effective_ratio_limit" desc:"Ratio limit in force after applying global settings; null means none."`
 	EffectiveSeedingTimeLimitSecs   *int64   `json:"effective_seeding_time_limit_seconds" desc:"Seeding time limit in force; null means none."`
 	EffectiveInactiveSeedingLimSecs *int64   `json:"effective_inactive_seeding_time_limit_seconds" desc:"Inactive seeding time limit in force; null means none."`
-	ShareLimitAction                *string  `json:"share_limit_action" desc:"What happens when a share limit is reached: default, stop, remove, remove_with_content, enable_super_seeding. null on servers older than 5.1."`
+	ShareLimitAction                *string  `json:"share_limit_action" desc:"What happens when a share limit is reached: default, stop, remove, remove_with_content, enable_super_seeding. null on servers older than 5.2."`
 
 	TimeActiveSeconds   int64  `json:"time_active_seconds"`
 	SeedingTimeSeconds  int64  `json:"seeding_time_seconds"`

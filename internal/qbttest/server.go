@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -25,6 +26,10 @@ type Call struct {
 	Params url.Values
 	// Files holds uploaded file parts by field name.
 	Files map[string][][]byte
+	// Session identifies the login session the request belongs to: the API
+	// key's (which persists), a cookie session, or a one-off for a request
+	// without credentials.
+	Session string
 }
 
 // Handler answers one endpoint. The returned body is sent as text when it is
@@ -61,7 +66,8 @@ type Server struct {
 	// Missing lists endpoints that answer like a server too old to have them.
 	Missing  map[string]bool
 	sessions map[string]bool
-	rid      int64
+	logins   int
+	anon     int
 }
 
 // New starts a fake server that mimics qBittorrent 5.3.0 with one API key.
@@ -217,7 +223,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		case s.Banned:
 			text(w, http.StatusForbidden, "Your IP address has been banned after too many failed authentication attempts.")
 		case s.Username != "" && call.Params.Get("username") == s.Username && call.Params.Get("password") == s.Password:
-			sid := "sid-" + strings.Repeat("x", len(s.sessions)+1)
+			s.logins++
+			sid := "sid-" + strconv.Itoa(s.logins)
 			s.sessions[sid] = true
 			http.SetCookie(w, &http.Cookie{Name: "QBT_SID_8080", Value: sid, Path: "/", HttpOnly: true})
 			w.WriteHeader(http.StatusNoContent)
@@ -242,8 +249,23 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		text(w, http.StatusForbidden, "Forbidden")
 		return
 	}
+	switch {
+	case bearer != "":
+		call.Session = "apikey"
+	case sid != "":
+		call.Session = sid
+	default:
+		s.anon++
+		call.Session = "anon-" + strconv.Itoa(s.anon)
+	}
 	if endpoint == "auth/logout" {
 		delete(s.sessions, sid)
+		// Everything the server kept for the session goes with it.
+		for k := range s.State {
+			if strings.HasSuffix(k, "@"+sid) {
+				delete(s.State, k)
+			}
+		}
 		w.WriteHeader(http.StatusOK)
 		return
 	}

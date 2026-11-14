@@ -63,6 +63,11 @@ func TestAppInfoAndServerFilesystem(t *testing.T) {
 		t.Errorf("addresses of lo: %v", withAddrs["addresses"])
 	}
 	q(t, "app", "interfaces", "--addresses", "nosuch9").fails("not_found", 7)
+	// Point the mail settings at the container itself first, so that the
+	// test email is never sent anywhere.
+	smtp := q(t, "app", "prefs", "get", "mail_notification_smtp").ok()["preferences"].(map[string]any)["mail_notification_smtp"].(string)
+	t.Cleanup(func() { q(t, "app", "prefs", "set", "mail_notification_smtp="+smtp, "--yes") })
+	q(t, "app", "prefs", "set", "mail_notification_smtp=127.0.0.1", "--yes").ok()
 	q(t, "app", "test-email").ok()
 }
 
