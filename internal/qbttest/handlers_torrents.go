@@ -76,6 +76,7 @@ func asString(v string) any { return v }
 var magnetHash = regexp.MustCompile(`(?i)urn:btih:([0-9a-f]{40})`)
 
 func registerTorrentHandlers(s *Server) {
+	registerInnerHandlers(s)
 	h := s.handlers
 	noop := func(s *Server, c *Call) (int, any) {
 		if !c.Params.Has("hashes") {

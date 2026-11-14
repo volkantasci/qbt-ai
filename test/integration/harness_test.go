@@ -503,7 +503,9 @@ func torrents(doc map[string]any) []map[string]any {
 // notCovered lists commands that the integration suite deliberately does not
 // run, with the reason. Everything else must be exercised against the real
 // server, or the suite fails.
-var notCovered = map[string]string{}
+var notCovered = map[string]string{
+	"torrent ssl set": "needs an SSL torrent and a matching certificate chain; the request format is covered by the unit tests",
+}
 
 func reportCoverage() int {
 	var missing []string

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -199,4 +200,14 @@ func (c *Ctx) oneOf(flag, value string, allowed []string) error {
 	return output.Errorf(output.CodeInvalidArgument, "--%s must be one of %s, got %q", flag, strings.Join(allowed, ", "), value).
 		WithDetail("allowed", allowed).
 		WithHint("Use one of: %s.", strings.Join(allowed, ", "))
+}
+
+// jsonDecode decodes an API response body, reporting a mismatch as api_error.
+func jsonDecode(endpoint string, body []byte, out any) error {
+	if err := json.Unmarshal(body, out); err != nil {
+		return output.Errorf(output.CodeAPIError, "%s returned a response that is not the expected JSON: %v", endpoint, err).
+			WithDetail("endpoint", endpoint).
+			WithHint("Retry once. If it persists, the server may be a qBittorrent version this tool does not know.")
+	}
+	return nil
 }
