@@ -43,7 +43,8 @@ type WaitTorrent struct {
 	ETASeconds  *int64  `json:"eta_seconds"`
 	NumSeeds    int     `json:"num_seeds"`
 	HasMetadata bool    `json:"has_metadata"`
-	ContentPath string  `json:"content_path"`
+	SavePath    string  `json:"save_path" desc:"Directory the torrent is saved in."`
+	ContentPath string  `json:"content_path" desc:"The torrent's root folder, or its file when it has a single file."`
 	Satisfied   bool    `json:"satisfied" desc:"Whether this torrent meets the condition."`
 }
 

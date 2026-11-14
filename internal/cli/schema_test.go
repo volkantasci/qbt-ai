@@ -150,16 +150,27 @@ func TestSchemaSingleCommandIsSmallAndSelfContained(t *testing.T) {
 		t.Fatalf("want exactly the `torrent list` command, got %d commands", len(cmds))
 	}
 	defs := doc["definitions"].(map[string]any)
-	for _, need := range []string{"TorrentList", "Torrent", "ErrorDocument", "Error"} {
-		if _, ok := defs[need]; !ok {
-			t.Errorf("definition %s is missing from the single-command schema", need)
+	if len(defs) != 2 || defs["TorrentList"] == nil || defs["Torrent"] == nil {
+		t.Errorf("want exactly the definitions the command references (TorrentList, Torrent), got %d", len(defs))
+	}
+	// The global sections are in the full schema only: an agent looks up
+	// single commands often and should not pay for the preamble each time.
+	for _, global := range []string{"conventions", "global_flags", "error_codes", "error_schema"} {
+		if _, present := doc[global]; present {
+			t.Errorf("the narrowed schema repeats the global section %q", global)
 		}
 	}
-	if _, extra := defs["Status"]; extra {
-		t.Error("the single-command schema includes definitions it does not reference")
+	if len(doc["selectors"].([]any)) != 6 {
+		t.Error("a command that takes selectors needs the selector list with it")
 	}
-	if len(one.stdout) >= len(full.stdout)/2 {
+	if !strings.Contains(doc["note"].(string), "qbt-ai schema") {
+		t.Errorf("the note must say where the rest is: %v", doc["note"])
+	}
+	if len(one.stdout) >= len(full.stdout)/10 {
 		t.Errorf("single-command schema is %d bytes, full schema %d: pruning is not working", len(one.stdout), len(full.stdout))
+	}
+	if noSel := run(t, nil, "schema", "status").ok(); noSel["selectors"] != nil {
+		t.Error("a command without selectors should not carry the selector list")
 	}
 }
 

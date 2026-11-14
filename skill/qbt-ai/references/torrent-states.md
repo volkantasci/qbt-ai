@@ -58,7 +58,8 @@ From `torrent show <hash>`:
 |---|---|
 | `num_seeds`, `num_leechs` | Peers connected right now |
 | `seeds_total`, `peers_total` | Peers known in the swarm. Zero seeds in total means nobody is offering it |
-| `availability` | Copies of the torrent available among connected peers. Below 1 means some pieces are not available from anyone connected |
+| `availability` | Copies of the torrent available among connected peers. Below 1 means some pieces are not available from anyone connected. `null` on an incomplete torrent means the same as 0 |
+| `queue_position` | Order among incomplete torrents. It only holds a torrent back while `queueing_enabled` in `status` is true and the state is `queuedDL` |
 | `trackers[].status` | `working`, `not_working`, `not_contacted`, `updating`, `tracker_error`, `unreachable`, `disabled` |
 | `trackers[].message` | The tracker's own words. This is where "unregistered torrent", "passkey invalid", or a ratio rule shows up |
 | `dl_limit`, and `dl_limit` in `status` | A per-torrent or global limit may be the cause of a slow download |

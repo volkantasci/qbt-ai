@@ -26,14 +26,14 @@ type Torrent struct {
 	State      string  `json:"state" desc:"qBittorrent state name: error, missingFiles, uploading, stoppedUP, queuedUP, stalledUP, checkingUP, forcedUP, downloading, metaDL, forcedMetaDL, stoppedDL, queuedDL, stalledDL, checkingDL, forcedDL, checkingResumeData, moving, unknown."`
 	Progress   float64 `json:"progress" desc:"0 to 1."`
 
-	Size              int64 `json:"size" desc:"Bytes selected for download."`
-	TotalSize         int64 `json:"total_size" desc:"Bytes of all files, including skipped ones."`
-	Downloaded        int64 `json:"downloaded" desc:"Bytes."`
-	Uploaded          int64 `json:"uploaded" desc:"Bytes."`
-	DownloadedSession int64 `json:"downloaded_session" desc:"Bytes."`
-	UploadedSession   int64 `json:"uploaded_session" desc:"Bytes."`
-	AmountLeft        int64 `json:"amount_left" desc:"Bytes still to download."`
-	Completed         int64 `json:"completed" desc:"Bytes completed."`
+	Size              *int64 `json:"size" desc:"Bytes selected for download; null until the metadata is available."`
+	TotalSize         *int64 `json:"total_size" desc:"Bytes of all files, including skipped ones; null until the metadata is available."`
+	Downloaded        int64  `json:"downloaded" desc:"Bytes."`
+	Uploaded          int64  `json:"uploaded" desc:"Bytes."`
+	DownloadedSession int64  `json:"downloaded_session" desc:"Bytes."`
+	UploadedSession   int64  `json:"uploaded_session" desc:"Bytes."`
+	AmountLeft        *int64 `json:"amount_left" desc:"Bytes still to download; null until the metadata is available."`
+	Completed         int64  `json:"completed" desc:"Bytes completed."`
 
 	DLSpeed    int64    `json:"dl_speed" desc:"Bytes per second."`
 	UPSpeed    int64    `json:"up_speed" desc:"Bytes per second."`
@@ -59,7 +59,7 @@ type Torrent struct {
 	NumLeechs     int      `json:"num_leechs" desc:"Leechers connected."`
 	NumComplete   *int     `json:"num_complete" desc:"Seeds in the swarm as reported by trackers; null when unknown."`
 	NumIncomplete *int     `json:"num_incomplete" desc:"Leechers in the swarm as reported by trackers; null when unknown."`
-	Availability  *float64 `json:"availability" desc:"Distributed copies available; null when not applicable (complete or stopped)."`
+	Availability  *float64 `json:"availability" desc:"Copies of the torrent available among connected peers; below 1 means nobody connected has all of it. null when qBittorrent reports none, which happens for complete torrents and for some torrents without peers: read null like 0 for an incomplete torrent."`
 
 	DLLimit *int64 `json:"dl_limit" desc:"Per-torrent download limit in bytes per second; null means unlimited."`
 	UPLimit *int64 `json:"up_limit" desc:"Per-torrent upload limit in bytes per second; null means unlimited."`
@@ -86,7 +86,7 @@ type Torrent struct {
 	SuperSeeding           bool  `json:"super_seeding"`
 	Private                *bool `json:"private" desc:"null until metadata is available."`
 	HasMetadata            bool  `json:"has_metadata" desc:"False while a magnet link is still resolving."`
-	QueuePosition          *int  `json:"queue_position" desc:"Position in the download queue starting at 1; null when queueing is off or the torrent is not queued."`
+	QueuePosition          *int  `json:"queue_position" desc:"Order among incomplete torrents, starting at 1; null for complete ones. It only limits anything while queueing is enabled (queueing_enabled in status)."`
 
 	MagnetURI string `json:"magnet_uri"`
 	Comment   string `json:"comment"`
@@ -215,13 +215,10 @@ func FromAPI(t qbt.Torrent) Torrent {
 		State:      t.State,
 		Progress:   t.Progress,
 
-		Size:              t.Size,
-		TotalSize:         t.TotalSize,
 		Downloaded:        t.Downloaded,
 		Uploaded:          t.Uploaded,
 		DownloadedSession: t.DownloadedSession,
 		UploadedSession:   t.UploadedSession,
-		AmountLeft:        t.AmountLeft,
 		Completed:         t.Completed,
 
 		DLSpeed:    t.DLSpeed,
@@ -266,6 +263,14 @@ func FromAPI(t qbt.Torrent) Torrent {
 
 		MagnetURI: t.MagnetURI,
 		Comment:   t.Comment,
+	}
+	// A magnet that has not resolved yet has no sizes: the API reports
+	// total_size -1 and zeros for the rest, which would read as "nothing to
+	// download". Unknown is null.
+	noMetadata := t.TotalSize < 0 || (t.HasMetadata != nil && !*t.HasMetadata)
+	if !noMetadata {
+		size, total, left := t.Size, t.TotalSize, t.AmountLeft
+		out.Size, out.TotalSize, out.AmountLeft = &size, &total, &left
 	}
 	if t.ETA >= 0 && t.ETA < etaUnknown {
 		eta := t.ETA

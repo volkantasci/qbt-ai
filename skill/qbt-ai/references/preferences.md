@@ -19,7 +19,7 @@ per second like everything else.
 |---|---|---|
 | `save_path` | text | Default directory for downloads |
 | `temp_path_enabled`, `temp_path` | bool, text | Keep incomplete downloads in a separate directory |
-| `auto_tmm_enabled` | bool | New torrents use automatic management (the category decides the path) |
+| `auto_tmm_enabled` | bool | New torrents use automatic management (the category decides the path). While false, a category's save path is not applied to new torrents: pass `--save-path` when adding or in an RSS rule |
 | `use_subcategories` | bool | Allow category names with `/` |
 | `preallocate_all` | bool | Allocate full file size up front |
 | `incomplete_files_ext` | bool | Add `.!qB` to unfinished files |

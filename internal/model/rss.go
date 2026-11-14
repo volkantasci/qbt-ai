@@ -133,7 +133,7 @@ type RSSRule struct {
 	SmartFilter               bool       `json:"smart_filter" desc:"Skip episodes that were already downloaded."`
 	AffectedFeeds             []string   `json:"affected_feeds" desc:"URLs of the feeds the rule applies to. A rule with no feeds never matches."`
 	IgnoreDays                int        `json:"ignore_days" desc:"After a match, ignore further matches for this many days; 0 disables."`
-	LastMatchAt               *time.Time `json:"last_match_at"`
+	LastMatchAt               *time.Time `json:"last_match_at" desc:"Publication time of the last article the rule matched (not the time of the match); null if it never matched."`
 	Category                  *string    `json:"category" desc:"Category for downloaded torrents; null for none."`
 	SavePath                  *string    `json:"save_path" desc:"null means the default or the category's path."`
 	AddStopped                *bool      `json:"add_stopped" desc:"null follows the global setting."`

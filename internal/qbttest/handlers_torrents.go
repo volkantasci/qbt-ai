@@ -299,7 +299,8 @@ func handleAdd(s *Server, c *Call) (int, any) {
 			"has_metadata": hasMeta,
 		}
 		if !hasMeta {
-			over["state"], over["total_size"], over["size"], over["private"] = "metaDL", 0, 0, nil
+			over["state"], over["total_size"], over["size"], over["private"] = "metaDL", -1, 0, nil
+			over["amount_left"] = 0
 		}
 		if c.Params.Get("stopped") == "true" {
 			over["state"] = "stoppedDL"

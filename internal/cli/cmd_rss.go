@@ -387,8 +387,11 @@ var _ = register(func() []*Spec {
 				"--enabled false). --feed names the feeds the rule watches, by path or URL; a rule without feeds never " +
 				"matches. --must-contain uses qBittorrent's syntax: words are ANDed, `|` separates alternatives, `*` and `?` " +
 				"are wildcards; with --regex true it is a regular expression. Check what a rule would catch with " +
-				"`rss rule matches <name>` before relying on it. Rules only download while the preference " +
-				"`rss_auto_downloading_enabled` is true.",
+				"`rss rule matches <name>` before relying on it; create the rule with --enabled false to check it " +
+				"without downloading. Rules only download while the preference `rss_auto_downloading_enabled` is true. " +
+				"A category's save path is only used when the server adds torrents with automatic management " +
+				"(preference `auto_tmm_enabled`); give --save-path to decide where the files go regardless. The result's " +
+				"`changes` lists each property with its old and new value.",
 			Args:      []Arg{{Name: "name", Required: true, Desc: "Rule name"}},
 			Mutating:  true,
 			Endpoints: []string{"rss/rules", "rss/items", "rss/setRule"},
@@ -685,7 +688,13 @@ func runRuleSet(c *Ctx) (any, error) {
 		def = map[string]any{"enabled": true}
 	}
 	changed := []string{}
+	var changes []model.Change
 	set := func(key, label string, v any) {
+		var from any
+		if exists {
+			from = def[key]
+		}
+		changes = append(changes, model.Change{Key: label, From: from, To: v})
 		def[key] = v
 		changed = append(changed, label)
 	}
@@ -747,6 +756,11 @@ func runRuleSet(c *Ctx) (any, error) {
 		}
 		if c.Changed("tags") {
 			tags := c.Strings("tags")
+			var from any
+			if exists {
+				from = tp["tags"]
+			}
+			changes = append(changes, model.Change{Key: "tags", From: from, To: tags})
 			tp["tags"] = tags
 			changed = append(changed, "tags")
 		}
@@ -796,7 +810,8 @@ func runRuleSet(c *Ctx) (any, error) {
 	if err != nil {
 		return nil, output.Errorf(output.CodeInternal, "cannot encode the rule: %v", err)
 	}
-	act := model.NewAction("rss.rule.set", name).WithParams(map[string]any{"created": !exists, "fields": changed})
+	act := model.NewAction("rss.rule.set", name).WithChanges(changes).WithParams(map[string]any{"created": !exists, "fields": changed})
+	act.Items, act.Count = []string{name}, 1
 	if doc, err, stop := c.gate(act, false); stop {
 		return doc, err
 	}

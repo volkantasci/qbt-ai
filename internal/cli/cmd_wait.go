@@ -36,6 +36,8 @@ var _ = register(func() []*Spec {
 			"enters `error` or `missingFiles`, disappears, or is stopped while a download condition is awaited; " +
 			"`timeout` when --timeout seconds pass. Both errors carry the last observed state of every torrent in " +
 			"details.torrents, so no extra call is needed to see what happened.\n\n" +
+			"For `removed`, pass full hashes: a full hash that no longer exists counts as removed, so the command also " +
+			"works right after `torrent delete`.\n\n" +
 			"Here --timeout is the overall deadline for the wait (default 600; 0 checks once). The per-request timeout " +
 			"comes from QBT_AI_TIMEOUT or the profile.",
 		Selectors: true,
@@ -141,7 +143,7 @@ func waitSnapshot(cond string, order []string, names map[string]string, now map[
 		out = append(out, model.WaitTorrent{
 			Hash: t.Hash, Name: t.Name, State: t.State, Progress: t.Progress, DLSpeed: t.DLSpeed,
 			ETASeconds: m.ETASeconds, NumSeeds: t.NumSeeds, HasMetadata: m.HasMetadata,
-			ContentPath: t.ContentPath, Satisfied: satisfied(cond, t, true),
+			SavePath: t.SavePath, ContentPath: t.ContentPath, Satisfied: satisfied(cond, t, true),
 		})
 	}
 	return out
@@ -171,27 +173,42 @@ func runWait(c *Ctx) (any, error) {
 	}
 	anyOne := c.Bool("any")
 
-	sel, err := c.resolve(true)
-	if err != nil {
-		return nil, err
-	}
-	if len(sel.torrents) == 0 {
-		return nil, output.Errorf(output.CodeNotFound, "the selectors match no torrents, so there is nothing to wait for").
-			WithHint("%s", listHint)
-	}
 	client, err := c.Client()
 	if err != nil {
 		return nil, err
 	}
-	order := sel.hashes()
+	var order []string
 	names := map[string]string{}
-	for _, t := range sel.torrents {
+	var initial []qbt.Torrent
+	if full := fullHashes(c); cond == "removed" && full != nil {
+		// Waiting for a removal usually follows a delete that has already
+		// taken effect. A full hash that is not there is simply "removed",
+		// not an unknown torrent.
+		order = full
+		if initial, err = client.Torrents(c, qbt.ListOptions{Hashes: order}); err != nil {
+			return nil, err
+		}
+	} else {
+		sel, err := c.resolve(true)
+		if err != nil {
+			if e := output.AsError(err); cond == "removed" && e.Code == output.CodeNotFound {
+				return nil, e.WithHint("If the torrent was just deleted it is already gone. To wait for a removal, pass the full hash: an abbreviated one cannot be told apart from a typo once the torrent no longer exists.")
+			}
+			return nil, err
+		}
+		if len(sel.torrents) == 0 {
+			return nil, output.Errorf(output.CodeNotFound, "the selectors match no torrents, so there is nothing to wait for").
+				WithHint("%s", listHint)
+		}
+		order, initial = sel.hashes(), sel.torrents
+	}
+	for _, t := range initial {
 		names[t.Hash] = t.Name
 	}
 
 	start := time.Now()
 	elapsed := func() int64 { return int64(time.Since(start) / waitUnit) }
-	current := sel.torrents
+	current := initial
 	// qBittorrent refreshes torrent states on an interval (1.5 s by default),
 	// so a torrent that was started a moment ago still reports a stopped
 	// state for a while. A stopped state therefore only counts as a failure
@@ -289,4 +306,21 @@ func runWait(c *Ctx) (any, error) {
 			return nil, err
 		}
 	}
+}
+
+// fullHashes returns the positional arguments when the command line selects
+// torrents only by complete hashes (40 or 64 hex characters), else nil.
+func fullHashes(c *Ctx) []string {
+	if len(c.Args) == 0 || c.Bool("all") || c.String("filter") != "" || c.String("name") != "" || c.Changed("category") || c.Changed("tag") {
+		return nil
+	}
+	out := make([]string, 0, len(c.Args))
+	for _, a := range c.Args {
+		h := strings.ToLower(strings.TrimSpace(a))
+		if (len(h) != 40 && len(h) != 64) || !isHex(h) {
+			return nil
+		}
+		out = append(out, h)
+	}
+	return out
 }

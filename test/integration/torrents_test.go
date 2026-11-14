@@ -27,7 +27,7 @@ func TestTorrentLifecycle(t *testing.T) {
 	}
 	waited := q(t, "wait", tor.hash, "--until", "completed", "--timeout", "60").ok()
 	wt := waited["torrents"].([]any)[0].(map[string]any)
-	if wt["progress"].(float64) != 1 || wt["content_path"] != "/downloads/"+tor.name {
+	if wt["progress"].(float64) != 1 || wt["content_path"] != "/downloads/"+tor.name || wt["save_path"] != "/downloads" {
 		t.Errorf("after wait: %v", wt)
 	}
 	q(t, "wait", tor.hash, "--until", "seeding", "--timeout", "30").ok()
@@ -201,7 +201,10 @@ func TestTorrentLifecycle(t *testing.T) {
 	q(t, "torrent", "delete", tor.hash, "--delete-files", "--dry-run").ok()
 	q(t, "torrent", "show", tor.hash).ok() // still there
 	q(t, "torrent", "delete", tor.hash, "--delete-files", "--yes").ok()
-	q(t, "wait", tor.hash, "--until", "removed", "--timeout", "30").fails("not_found", 7)
+	// Whether or not the removal has already taken effect, this succeeds.
+	if gone := q(t, "wait", tor.hash, "--until", "removed", "--timeout", "30").ok(); gone["torrents"].([]any)[0].(map[string]any)["state"] != "removed" {
+		t.Errorf("wait --until removed after the torrent is gone: %v", gone)
+	}
 	q(t, "torrent", "show", tor.hash).fails("not_found", 7)
 }
 
@@ -240,8 +243,9 @@ func TestMagnetWithoutPeersNeverGetsMetadata(t *testing.T) {
 		t.Fatalf("add magnet: %v", added)
 	}
 	got := torrents(q(t, "torrent", "list", hash).ok())[0]
-	if got["has_metadata"] != false || got["private"] != nil {
-		t.Errorf("a magnet without metadata: has_metadata=%v private=%v", got["has_metadata"], got["private"])
+	if got["has_metadata"] != false || got["private"] != nil || got["total_size"] != nil || got["size"] != nil || got["amount_left"] != nil {
+		t.Errorf("a magnet without metadata: has_metadata=%v private=%v total_size=%v size=%v amount_left=%v",
+			got["has_metadata"], got["private"], got["total_size"], got["size"], got["amount_left"])
 	}
 	q(t, "wait", hash, "--until", "metadata", "--timeout", "3", "--interval", "1").fails("timeout", 11)
 	out := filepath.Join(t.TempDir(), "x.torrent")

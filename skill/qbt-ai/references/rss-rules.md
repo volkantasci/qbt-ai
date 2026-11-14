@@ -14,8 +14,12 @@ change rules with `qbt-ai rss rule set <name> ...`; run
 
 `qbt-ai rss list` reports the first two as `processing_enabled` and
 `auto_downloading_enabled`. `qbt-ai rss rule matches <name>` shows which of the
-articles already fetched a rule catches. Use it to test a pattern before
-relying on it, and after `rss refresh <path>` for fresh articles.
+articles already fetched a rule catches, also for a disabled rule.
+
+To test a pattern without downloading anything, save the rule with
+`--enabled false`, run `rss rule matches`, adjust, and enable it with
+`rss rule set <name> --enabled true` once the matches are right. An enabled
+rule downloads its matches immediately.
 
 Rules are applied to unread articles, both existing ones when a rule is saved
 and new ones as they arrive. An article is marked read once a rule has
@@ -66,8 +70,8 @@ downloaded and skip repeats, except releases marked PROPER or REPACK.
 
 | Flag | Effect |
 |---|---|
-| `--category NAME` | Assign the category (create it first with `category create`) |
-| `--save-path PATH` | Save to this server path instead of the default |
+| `--category NAME` | Assign the category. A category that does not exist is created without a save path |
+| `--save-path PATH` | Save to this server path. Use it whenever the location matters: a category's own save path is applied only when the server adds torrents with automatic management (preference `auto_tmm_enabled`) |
 | `--tags a,b` | Assign tags |
 | `--add-stopped true` | Add without starting, for review |
 | `--ignore-days N` | After a match, ignore further matches for N days |
@@ -82,14 +86,18 @@ qbt-ai rss list --with-articles
 qbt-ai rss rule set my-show \
     --must-contain "My Show*1080p" --must-not-contain "CAM|TS" \
     --episode-filter "3x01-;" --smart-filter true \
-    --feed Shows --category tv
+    --feed Shows --category tv --save-path /downloads/tv --enabled false
 qbt-ai rss rule matches my-show
+qbt-ai rss rule set my-show --enabled true
 ```
 
 If `rss rule matches` is empty although articles should match: check that the
 feed has articles and `has_error` is false (`rss list --with-articles`), that
 the rule's `affected_feeds` is not empty (`rss rule list`), and try the
 pattern without the episode filter.
+
+`last_match_at` in `rss rule list` is the publication time of the last article
+a rule matched, not the moment it matched.
 
 ## Paths in the RSS tree
 

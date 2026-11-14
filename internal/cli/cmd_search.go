@@ -61,7 +61,7 @@ func jobStatus(s string) string {
 	if strings.EqualFold(s, "Running") {
 		return "running"
 	}
-	return "stopped"
+	return "finished"
 }
 
 func parseJobID(c *Ctx, arg string) (int, error) {
@@ -313,7 +313,7 @@ var _ = register(func() []*Spec {
 		{
 			Path:      "search results",
 			Summary:   "Read the results of a search job",
-			Long:      "Results are in the order the plugins returned them. `status` running means more may arrive.",
+			Long:      "Results are in the order the plugins returned them. `status` running means more may arrive; finished means the search has ended.",
 			Args:      []Arg{idArg},
 			Endpoints: []string{"search/results"},
 			Output:    model.SearchResults{},
@@ -592,7 +592,7 @@ func runSearch(c *Ctx) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		done := jobStatus(res.Status) == "stopped"
+		done := jobStatus(res.Status) == "finished"
 		expired := time.Since(start) >= time.Duration(timeout)*waitUnit
 		if done || expired {
 			results := model.SearchResultsFromAPI(res.Results)
@@ -601,7 +601,7 @@ func runSearch(c *Ctx) (any, error) {
 				results = results[:limit]
 			}
 			if done {
-				return model.SearchResults{ID: nil, Status: "stopped", Total: res.Total, Offset: 0, Count: len(results), Results: results}, nil
+				return model.SearchResults{ID: nil, Status: "finished", Total: res.Total, Offset: 0, Count: len(results), Results: results}, nil
 			}
 			_, _ = client.Post(c, "search/stop", url.Values{"id": {strconv.Itoa(id)}})
 			e := output.Errorf(output.CodeTimeout, "the search was still running after %d seconds and was stopped; %d result(s) had arrived", timeout, res.Total).

@@ -32,7 +32,7 @@ type SearchPluginList struct {
 // SearchJob is one search job on the server.
 type SearchJob struct {
 	ID     int    `json:"id"`
-	Status string `json:"status" enum:"running,stopped"`
+	Status string `json:"status" enum:"running,finished" desc:"finished: the search has ended, on its own or through search stop."`
 	Total  int    `json:"total" desc:"Results found so far."`
 }
 
@@ -58,7 +58,7 @@ type SearchResult struct {
 // SearchResults is the output of `search run` and `search results`.
 type SearchResults struct {
 	ID      *int           `json:"id" desc:"Job id; null for search run, which deletes its job when done."`
-	Status  string         `json:"status" enum:"running,stopped" desc:"stopped means the search has finished."`
+	Status  string         `json:"status" enum:"running,finished" desc:"finished: the search has ended and no more results will arrive."`
 	Total   int            `json:"total" desc:"Results the job has found in total."`
 	Offset  int            `json:"offset"`
 	Count   int            `json:"count" desc:"Results in this document."`

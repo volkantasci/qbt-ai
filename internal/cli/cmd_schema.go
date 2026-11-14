@@ -48,18 +48,22 @@ type CommandDoc struct {
 	Examples     []string      `json:"examples"`
 }
 
-// SchemaDoc is the output of `qbt-ai schema`.
+// SchemaDoc is the output of `qbt-ai schema`. Asked for everything, it
+// carries the global sections; asked for one command or group, it carries
+// only those commands and the definitions they reference, so that looking up
+// a command stays cheap.
 type SchemaDoc struct {
 	Tool            string                   `json:"tool"`
 	Version         string                   `json:"version"`
 	ContractVersion int                      `json:"contract_version" desc:"Changes only when an output field is renamed, removed, or changes type."`
-	Conventions     []string                 `json:"conventions" desc:"The rules every command's output follows."`
-	GlobalFlags     []FlagDoc                `json:"global_flags"`
-	Selectors       []SelectorDoc            `json:"selectors" desc:"Accepted by every command whose selectors field is true."`
-	ErrorCodes      []output.CodeInfo        `json:"error_codes"`
-	ErrorSchema     schema.Schema            `json:"error_schema" desc:"JSON Schema of the failure document."`
+	Conventions     []string                 `json:"conventions,omitempty" desc:"The rules every command's output follows. Only in the full schema."`
+	GlobalFlags     []FlagDoc                `json:"global_flags,omitempty" desc:"Flags accepted by every command. Only in the full schema."`
+	Selectors       []SelectorDoc            `json:"selectors,omitempty" desc:"Accepted by every command whose selectors field is true. Present when such a command is included."`
+	ErrorCodes      []output.CodeInfo        `json:"error_codes,omitempty" desc:"Every error code with its exit status. Only in the full schema."`
+	ErrorSchema     schema.Schema            `json:"error_schema,omitempty" desc:"JSON Schema of the failure document. Only in the full schema."`
 	Commands        []CommandDoc             `json:"commands"`
 	Definitions     map[string]schema.Schema `json:"definitions"`
+	Note            string                   `json:"note,omitempty" desc:"Says what a narrowed schema leaves out and how to get it."`
 }
 
 // CommandSummary is one line of `qbt-ai schema --summary`.
@@ -230,7 +234,9 @@ var _ = register(func() []*Spec {
 		Summary: "Describe commands, flags, output schemas, and error codes as JSON",
 		Long: "With no arguments, prints the whole interface. With a command path (for example `schema torrent add`) or a " +
 			"group (`schema torrent`), prints only those commands and the definitions they reference. With --summary, prints " +
-			"only command paths and one-line summaries. This command needs no connection and no configuration.",
+			"only command paths and one-line summaries. With --brief, a command's description, arguments, flags, and " +
+			"examples are kept and the output definitions are dropped, which is all that is needed to call it. " +
+			"This command needs no connection and no configuration.",
 		Args:       []Arg{{Name: "command", Repeatable: true, Desc: "Command path or group to describe, for example `torrent add`"}},
 		Offline:    true,
 		Output:     SchemaDoc{},
@@ -239,10 +245,12 @@ var _ = register(func() []*Spec {
 		Examples: []string{
 			"qbt-ai schema --summary",
 			"qbt-ai schema torrent add",
+			"qbt-ai schema torrent set --brief",
 			"qbt-ai schema torrent",
 		},
 		Flags: func(fs *pflag.FlagSet) {
 			fs.Bool("summary", false, "Only command paths and one-line summaries")
+			fs.Bool("brief", false, "For the named commands, leave out the output definitions: enough to call a command, not to read its result")
 		},
 		Run: runSchema,
 	}}
@@ -283,6 +291,10 @@ func runSchema(c *Ctx) (any, error) {
 
 	doc := a.buildSchema()
 	if prefix == "" {
+		if c.Bool("brief") {
+			return nil, c.invalid("--brief needs a command or group to describe").
+				WithHint("Use `qbt-ai schema --summary` for an overview, or name a command: `qbt-ai schema torrent add --brief`.")
+		}
 		return doc, nil
 	}
 	var cmds []CommandDoc
@@ -292,13 +304,11 @@ func runSchema(c *Ctx) (any, error) {
 		}
 	}
 	doc.Commands = cmds
-	// Keep only the definitions these commands (and the error document)
-	// reference, so a single-command schema stays small.
+	// Keep only the definitions these commands reference, and leave out the
+	// global sections: an agent looks up single commands many times and
+	// should not pay for the same preamble on each lookup.
 	seen := map[string]bool{}
-	raw, _ := json.Marshal(struct {
-		C []CommandDoc
-		E schema.Schema
-	}{cmds, doc.ErrorSchema})
+	raw, _ := json.Marshal(cmds)
 	var generic any
 	_ = json.Unmarshal(raw, &generic)
 	allDefs := map[string]schema.Schema{}
@@ -312,7 +322,7 @@ func runSchema(c *Ctx) (any, error) {
 		}
 	}
 	if !needsSelectors {
-		doc.Selectors = []SelectorDoc{}
+		doc.Selectors = nil
 	}
 	pruned := map[string]schema.Schema{}
 	for name := range seen {
@@ -321,6 +331,11 @@ func runSchema(c *Ctx) (any, error) {
 		}
 	}
 	doc.Definitions = pruned
+	if c.Bool("brief") {
+		doc.Definitions = map[string]schema.Schema{}
+	}
+	doc.Conventions, doc.GlobalFlags, doc.ErrorCodes, doc.ErrorSchema = nil, nil, nil, nil
+	doc.Note = "Narrowed to the requested commands. Global flags (--profile, --url, --human, ...), output conventions, and error codes are in the full schema: run `qbt-ai schema` with no arguments. Every failure is {\"error\": {\"code\", \"message\", \"hint\", \"details\"}}."
 	return doc, nil
 }
 

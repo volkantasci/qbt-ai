@@ -125,6 +125,7 @@ tool itself:
 ```sh
 qbt-ai schema --summary        # every command with a one-line summary
 qbt-ai schema torrent add      # arguments, flags, output schema, examples
+qbt-ai schema torrent add --brief   # the same without the output definitions
 ```
 
 ## Error codes
@@ -151,7 +152,7 @@ Codes and exit statuses are part of the contract and do not change.
 
 ## The skill
 
-[`skill/qbt-ai/`](skill/qbt-ai/) is an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview):
+[`skill/qbt-ai/`](skill/qbt-ai/) is an [Agent Skill](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview):
 a `SKILL.md` that teaches an agent that has never seen the tool how to check
 the connection, read the output, act on each error code, and carry out the
 common jobs (add and wait, diagnose a stuck torrent, free disk space, set up

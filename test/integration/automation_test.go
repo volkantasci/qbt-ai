@@ -267,7 +267,7 @@ func TestSearchWithALocalPlugin(t *testing.T) {
 	// One call: start, wait, sorted results, cleanup.
 	res := q(t, "search", "run", "ubuntu", "--plugins", name, "--timeout", "30").ok()
 	results := res["results"].([]any)
-	if res["status"] != "stopped" || res["total"] != 3.0 || len(results) != 3 {
+	if res["status"] != "finished" || res["total"] != 3.0 || len(results) != 3 {
 		t.Fatalf("search run: %v", res)
 	}
 	best := results[0].(map[string]any)
@@ -289,7 +289,7 @@ func TestSearchWithALocalPlugin(t *testing.T) {
 		job := q(t, "search", "start", "debian", "--plugins", name).ok()["jobs"].([]any)[0].(map[string]any)
 		id := fmt.Sprintf("%d", int(job["id"].(float64)))
 		eventually(t, "the search job to finish", func() bool {
-			return q(t, "search", "status", id).ok()["jobs"].([]any)[0].(map[string]any)["status"] == "stopped"
+			return q(t, "search", "status", id).ok()["jobs"].([]any)[0].(map[string]any)["status"] == "finished"
 		})
 		page := q(t, "search", "results", id, "--limit", "2", "--offset", "1").ok()
 		if page["count"] != 2.0 || page["total"] != 3.0 || page["offset"] != 1.0 {

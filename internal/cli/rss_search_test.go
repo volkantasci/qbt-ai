@@ -282,7 +282,7 @@ func TestSearchRunWaitsSortsAndCleansUp(t *testing.T) {
 	doc := run(t, srv, "search", "run", "ubuntu", "--limit", "3").ok()
 	results := doc["results"].([]any)
 	r0 := results[0].(map[string]any)
-	if doc["status"] != "stopped" || doc["total"].(float64) != 4 || doc["count"].(float64) != 3 || doc["id"] != nil {
+	if doc["status"] != "finished" || doc["total"].(float64) != 4 || doc["count"].(float64) != 3 || doc["id"] != nil {
 		t.Errorf("result envelope: %v", doc)
 	}
 	if r0["seeders"].(float64) != 20 || r0["name"] != "ubuntu result 2" || r0["size"].(float64) != 3000 || r0["published_at"] != "2026-11-13T20:00:00Z" {

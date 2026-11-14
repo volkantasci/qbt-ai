@@ -24,7 +24,8 @@ var _ = register(func() []*Spec {
 				"properties take an explicit true or false, so the command is safe to repeat. Speed limits are bytes per " +
 				"second or `unlimited`. Share limits (--ratio-limit, --seeding-time-limit, --inactive-seeding-time-limit) " +
 				"take a value, `global` (follow the global setting), or `unlimited`; the ones you do not mention keep their " +
-				"current value. --category \"\" removes the category. --save-path and --download-path have no effect on " +
+				"current value. --set-category assigns a category (--category is the selector, as everywhere) and " +
+				"--set-category \"\" removes it. --save-path and --download-path have no effect on " +
 				"torrents with automatic torrent management on; use `torrent move` or --auto-tmm false first.",
 			Selectors: true,
 			Mutating:  true,
@@ -37,7 +38,7 @@ var _ = register(func() []*Spec {
 			},
 			Output: model.TorrentAction{},
 			Examples: []string{
-				"qbt-ai torrent set 8c2127 --category linux",
+				"qbt-ai torrent set 8c2127 --set-category linux",
 				"qbt-ai torrent set 8c2127 --dl-limit 1048576 --up-limit unlimited",
 				"qbt-ai torrent set --category movies --ratio-limit 2.0 --share-limit-action stop --yes",
 				"qbt-ai torrent set 8c2127 --sequential true --first-last-piece true",

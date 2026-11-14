@@ -1723,7 +1723,7 @@
         }
       ],
       "confirmation": "never",
-      "description": "If the rule exists, only the properties given as flags change; otherwise it is created (enabled unless --enabled false). --feed names the feeds the rule watches, by path or URL; a rule without feeds never matches. --must-contain uses qBittorrent's syntax: words are ANDed, `|` separates alternatives, `*` and `?` are wildcards; with --regex true it is a regular expression. Check what a rule would catch with `rss rule matches <name>` before relying on it. Rules only download while the preference `rss_auto_downloading_enabled` is true.",
+      "description": "If the rule exists, only the properties given as flags change; otherwise it is created (enabled unless --enabled false). --feed names the feeds the rule watches, by path or URL; a rule without feeds never matches. --must-contain uses qBittorrent's syntax: words are ANDed, `|` separates alternatives, `*` and `?` are wildcards; with --regex true it is a regular expression. Check what a rule would catch with `rss rule matches <name>` before relying on it; create the rule with --enabled false to check it without downloading. Rules only download while the preference `rss_auto_downloading_enabled` is true. A category's save path is only used when the server adds torrents with automatic management (preference `auto_tmm_enabled`); give --save-path to decide where the files go regardless. The result's `changes` lists each property with its old and new value.",
       "endpoints": [
         "rss/rules",
         "rss/items",
@@ -1846,17 +1846,23 @@
         }
       ],
       "confirmation": "never",
-      "description": "With no arguments, prints the whole interface. With a command path (for example `schema torrent add`) or a group (`schema torrent`), prints only those commands and the definitions they reference. With --summary, prints only command paths and one-line summaries. This command needs no connection and no configuration.",
+      "description": "With no arguments, prints the whole interface. With a command path (for example `schema torrent add`) or a group (`schema torrent`), prints only those commands and the definitions they reference. With --summary, prints only command paths and one-line summaries. With --brief, a command's description, arguments, flags, and examples are kept and the output definitions are dropped, which is all that is needed to call it. This command needs no connection and no configuration.",
       "endpoints": [],
       "examples": [
         "qbt-ai schema --summary",
         "qbt-ai schema torrent add",
+        "qbt-ai schema torrent set --brief",
         "qbt-ai schema torrent"
       ],
       "flags": [
         {
           "description": "Only command paths and one-line summaries",
           "name": "--summary",
+          "type": "bool"
+        },
+        {
+          "description": "For the named commands, leave out the output definitions: enough to call a command, not to read its result",
+          "name": "--brief",
           "type": "bool"
         }
       ],
@@ -2173,7 +2179,7 @@
         }
       ],
       "confirmation": "never",
-      "description": "Results are in the order the plugins returned them. `status` running means more may arrive.",
+      "description": "Results are in the order the plugins returned them. `status` running means more may arrive; finished means the search has ended.",
       "endpoints": [
         "search/results"
       ],
@@ -3618,7 +3624,7 @@
     {
       "args": [],
       "confirmation": "bulk",
-      "description": "Give at least one property flag; every flag given is applied to all selected torrents. Boolean properties take an explicit true or false, so the command is safe to repeat. Speed limits are bytes per second or `unlimited`. Share limits (--ratio-limit, --seeding-time-limit, --inactive-seeding-time-limit) take a value, `global` (follow the global setting), or `unlimited`; the ones you do not mention keep their current value. --category \"\" removes the category. --save-path and --download-path have no effect on torrents with automatic torrent management on; use `torrent move` or --auto-tmm false first.",
+      "description": "Give at least one property flag; every flag given is applied to all selected torrents. Boolean properties take an explicit true or false, so the command is safe to repeat. Speed limits are bytes per second or `unlimited`. Share limits (--ratio-limit, --seeding-time-limit, --inactive-seeding-time-limit) take a value, `global` (follow the global setting), or `unlimited`; the ones you do not mention keep their current value. --set-category assigns a category (--category is the selector, as everywhere) and --set-category \"\" removes it. --save-path and --download-path have no effect on torrents with automatic torrent management on; use `torrent move` or --auto-tmm false first.",
       "endpoints": [
         "torrents/info",
         "torrents/categories",
@@ -3636,7 +3642,7 @@
         "torrents/setDownloadPath"
       ],
       "examples": [
-        "qbt-ai torrent set 8c2127 --category linux",
+        "qbt-ai torrent set 8c2127 --set-category linux",
         "qbt-ai torrent set 8c2127 --dl-limit 1048576 --up-limit unlimited",
         "qbt-ai torrent set --category movies --ratio-limit 2.0 --share-limit-action stop --yes",
         "qbt-ai torrent set 8c2127 --sequential true --first-last-piece true"
@@ -4702,7 +4708,7 @@
     {
       "args": [],
       "confirmation": "never",
-      "description": "Use this instead of polling `torrent list` in a loop. Conditions: `metadata` (a magnet has resolved), `completed` (download finished), `seeding` (finished and not stopped), `stopped`, `removed`, or `state:NAME` for an exact qBittorrent state such as state:stalledUP. All selected torrents must meet the condition unless --any is given.\n\nThe command fails fast instead of waiting for something that cannot happen: `wait_failed` when a torrent enters `error` or `missingFiles`, disappears, or is stopped while a download condition is awaited; `timeout` when --timeout seconds pass. Both errors carry the last observed state of every torrent in details.torrents, so no extra call is needed to see what happened.\n\nHere --timeout is the overall deadline for the wait (default 600; 0 checks once). The per-request timeout comes from QBT_AI_TIMEOUT or the profile.",
+      "description": "Use this instead of polling `torrent list` in a loop. Conditions: `metadata` (a magnet has resolved), `completed` (download finished), `seeding` (finished and not stopped), `stopped`, `removed`, or `state:NAME` for an exact qBittorrent state such as state:stalledUP. All selected torrents must meet the condition unless --any is given.\n\nThe command fails fast instead of waiting for something that cannot happen: `wait_failed` when a torrent enters `error` or `missingFiles`, disappears, or is stopped while a download condition is awaited; `timeout` when --timeout seconds pass. Both errors carry the last observed state of every torrent in details.torrents, so no extra call is needed to see what happened.\n\nFor `removed`, pass full hashes: a full hash that no longer exists counts as removed, so the command also works right after `torrent delete`.\n\nHere --timeout is the overall deadline for the wait (default 600; 0 checks once). The per-request timeout comes from QBT_AI_TIMEOUT or the profile.",
       "endpoints": [
         "torrents/info"
       ],
@@ -6336,6 +6342,7 @@
           "type": "integer"
         },
         "last_match_at": {
+          "description": "Publication time of the last article the rule matched (not the time of the match); null if it never matched.",
           "format": "date-time",
           "type": [
             "string",
@@ -6500,7 +6507,7 @@
           "type": "integer"
         },
         "conventions": {
-          "description": "The rules every command's output follows.",
+          "description": "The rules every command's output follows. Only in the full schema.",
           "items": {
             "type": "string"
           },
@@ -6514,6 +6521,7 @@
           "type": "object"
         },
         "error_codes": {
+          "description": "Every error code with its exit status. Only in the full schema.",
           "items": {
             "$ref": "#/definitions/CodeInfo"
           },
@@ -6521,17 +6529,22 @@
         },
         "error_schema": {
           "additionalProperties": {},
-          "description": "JSON Schema of the failure document.",
+          "description": "JSON Schema of the failure document. Only in the full schema.",
           "type": "object"
         },
         "global_flags": {
+          "description": "Flags accepted by every command. Only in the full schema.",
           "items": {
             "$ref": "#/definitions/FlagDoc"
           },
           "type": "array"
         },
+        "note": {
+          "description": "Says what a narrowed schema leaves out and how to get it.",
+          "type": "string"
+        },
         "selectors": {
-          "description": "Accepted by every command whose selectors field is true.",
+          "description": "Accepted by every command whose selectors field is true. Present when such a command is included.",
           "items": {
             "$ref": "#/definitions/SelectorDoc"
           },
@@ -6548,11 +6561,6 @@
         "tool",
         "version",
         "contract_version",
-        "conventions",
-        "global_flags",
-        "selectors",
-        "error_codes",
-        "error_schema",
         "commands",
         "definitions"
       ],
@@ -6597,9 +6605,10 @@
           "type": "integer"
         },
         "status": {
+          "description": "finished: the search has ended, on its own or through search stop.",
           "enum": [
             "running",
-            "stopped"
+            "finished"
           ],
           "type": "string"
         },
@@ -6778,10 +6787,10 @@
           "type": "array"
         },
         "status": {
-          "description": "stopped means the search has finished.",
+          "description": "finished: the search has ended and no more results will arrive.",
           "enum": [
             "running",
-            "stopped"
+            "finished"
           ],
           "type": "string"
         },
@@ -7131,15 +7140,18 @@
           "type": "string"
         },
         "amount_left": {
-          "description": "Bytes still to download.",
-          "type": "integer"
+          "description": "Bytes still to download; null until the metadata is available.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "auto_tmm": {
           "description": "Automatic torrent management: the category decides the save path.",
           "type": "boolean"
         },
         "availability": {
-          "description": "Distributed copies available; null when not applicable (complete or stopped).",
+          "description": "Copies of the torrent available among connected peers; below 1 means nobody connected has all of it. null when qBittorrent reports none, which happens for complete torrents and for some torrents without peers: read null like 0 for an incomplete torrent.",
           "type": [
             "number",
             "null"
@@ -7314,7 +7326,7 @@
           "type": "number"
         },
         "queue_position": {
-          "description": "Position in the download queue starting at 1; null when queueing is off or the torrent is not queued.",
+          "description": "Order among incomplete torrents, starting at 1; null for complete ones. It only limits anything while queueing is enabled (queueing_enabled in status).",
           "type": [
             "integer",
             "null"
@@ -7396,8 +7408,11 @@
           ]
         },
         "size": {
-          "description": "Bytes selected for download.",
-          "type": "integer"
+          "description": "Bytes selected for download; null until the metadata is available.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "state": {
           "description": "qBittorrent state name: error, missingFiles, uploading, stoppedUP, queuedUP, stalledUP, checkingUP, forcedUP, downloading, metaDL, forcedMetaDL, stoppedDL, queuedDL, stalledDL, checkingDL, forcedDL, checkingResumeData, moving, unknown.",
@@ -7416,8 +7431,11 @@
           "type": "integer"
         },
         "total_size": {
-          "description": "Bytes of all files, including skipped ones.",
-          "type": "integer"
+          "description": "Bytes of all files, including skipped ones; null until the metadata is available.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "tracker": {
           "description": "First working tracker; null when none is working.",
@@ -7631,15 +7649,18 @@
           "type": "string"
         },
         "amount_left": {
-          "description": "Bytes still to download.",
-          "type": "integer"
+          "description": "Bytes still to download; null until the metadata is available.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "auto_tmm": {
           "description": "Automatic torrent management: the category decides the save path.",
           "type": "boolean"
         },
         "availability": {
-          "description": "Distributed copies available; null when not applicable (complete or stopped).",
+          "description": "Copies of the torrent available among connected peers; below 1 means nobody connected has all of it. null when qBittorrent reports none, which happens for complete torrents and for some torrents without peers: read null like 0 for an incomplete torrent.",
           "type": [
             "number",
             "null"
@@ -7856,7 +7877,7 @@
           "type": "number"
         },
         "queue_position": {
-          "description": "Position in the download queue starting at 1; null when queueing is off or the torrent is not queued.",
+          "description": "Order among incomplete torrents, starting at 1; null for complete ones. It only limits anything while queueing is enabled (queueing_enabled in status).",
           "type": [
             "integer",
             "null"
@@ -7942,8 +7963,11 @@
           ]
         },
         "size": {
-          "description": "Bytes selected for download.",
-          "type": "integer"
+          "description": "Bytes selected for download; null until the metadata is available.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "state": {
           "description": "qBittorrent state name: error, missingFiles, uploading, stoppedUP, queuedUP, stalledUP, checkingUP, forcedUP, downloading, metaDL, forcedMetaDL, stoppedDL, queuedDL, stalledDL, checkingDL, forcedDL, checkingResumeData, moving, unknown.",
@@ -7962,8 +7986,11 @@
           "type": "integer"
         },
         "total_size": {
-          "description": "Bytes of all files, including skipped ones.",
-          "type": "integer"
+          "description": "Bytes of all files, including skipped ones; null until the metadata is available.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "total_wasted": {
           "description": "Bytes discarded (failed hash checks and duplicates).",
@@ -8749,6 +8776,7 @@
       "additionalProperties": false,
       "properties": {
         "content_path": {
+          "description": "The torrent's root folder, or its file when it has a single file.",
           "type": "string"
         },
         "dl_speed": {
@@ -8780,6 +8808,10 @@
           "description": "Whether this torrent meets the condition.",
           "type": "boolean"
         },
+        "save_path": {
+          "description": "Directory the torrent is saved in.",
+          "type": "string"
+        },
         "state": {
           "description": "qBittorrent state name, or \"removed\" when the torrent no longer exists.",
           "type": "string"
@@ -8794,6 +8826,7 @@
         "eta_seconds",
         "num_seeds",
         "has_metadata",
+        "save_path",
         "content_path",
         "satisfied"
       ],
