@@ -44,8 +44,6 @@ func withPlugin(t *testing.T, s *qbttest.Server) []string {
 
 func withJob(t *testing.T, s *qbttest.Server) []string {
 	withPlugin(t, s)
-	s.Lock()
-	s.Unlock()
 	r := run(t, s, "search", "start", "debian")
 	return []string{itoa(int(r.ok()["jobs"].([]any)[0].(map[string]any)["id"].(float64)))}
 }

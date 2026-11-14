@@ -280,7 +280,7 @@ func downloadToFile(c *Ctx, action, endpoint string, query url.Values, hash, nam
 		return nil, output.Errorf(output.CodeInvalidArgument, "cannot write to %s: %v", filepath.Dir(abs), err).
 			WithHint("Choose an --output path in an existing, writable directory.")
 	}
-	defer os.Remove(tmp.Name())
+	defer func() { _ = os.Remove(tmp.Name()) }() // no-op once the file has been renamed into place
 	n, err := client.Download(c, endpoint, query, tmp)
 	if cerr := tmp.Close(); err == nil && cerr != nil {
 		err = output.Errorf(output.CodeInternal, "cannot write %s: %v", abs, cerr)

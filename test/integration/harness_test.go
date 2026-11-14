@@ -24,6 +24,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -164,11 +165,11 @@ func setup() error {
 		env.image,
 	}
 	if out, err := exec.Command(rt, args...).CombinedOutput(); err != nil {
-		return fmt.Errorf("%s run: %v\n%s", rt, err, out)
+		return fmt.Errorf("%s run: %w\n%s", rt, err, out)
 	}
 	out, err := exec.Command(rt, "port", env.container, "8080/tcp").Output()
 	if err != nil {
-		return fmt.Errorf("%s port: %v", rt, err)
+		return fmt.Errorf("%s port: %w", rt, err)
 	}
 	addr := strings.TrimSpace(strings.Split(strings.TrimSpace(string(out)), "\n")[0])
 	env.url = "http://" + addr
@@ -182,7 +183,7 @@ func setup() error {
 		}
 		if time.Now().After(deadline) {
 			logs, _ := exec.Command(rt, "logs", env.container).CombinedOutput()
-			return fmt.Errorf("the WebUI did not come up at %s: %v\n%s", env.url, err, logs)
+			return fmt.Errorf("the WebUI did not come up at %s: %w\n%s", env.url, err, logs)
 		}
 		time.Sleep(300 * time.Millisecond)
 	}
@@ -194,7 +195,7 @@ func setup() error {
 	build := exec.Command("go", "build", "-o", env.binary, "./cmd/qbt-ai")
 	build.Dir = repoRoot()
 	if out, err := build.CombinedOutput(); err != nil {
-		return fmt.Errorf("go build: %v\n%s", err, out)
+		return fmt.Errorf("go build: %w\n%s", err, out)
 	}
 
 	schemaJSON, err := os.ReadFile(filepath.Join(repoRoot(), "schema", "qbt-ai.schema.json"))
@@ -220,7 +221,7 @@ func setup() error {
 			break
 		}
 		if i > 20 {
-			return fmt.Errorf("cannot log in to the test instance: %v", err)
+			return fmt.Errorf("cannot log in to the test instance: %w", err)
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
@@ -229,7 +230,7 @@ func setup() error {
 			APIKey string `json:"apiKey"`
 		}
 		if err := client.PostJSON(ctx, "app/rotateAPIKey", nil, &resp); err != nil {
-			return fmt.Errorf("cannot create an API key: %v", err)
+			return fmt.Errorf("cannot create an API key: %w", err)
 		}
 		env.apiKey = resp.APIKey
 	}
@@ -290,7 +291,8 @@ func qEnv(t *testing.T, environ []string, args ...string) result {
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()
 	exit := 0
-	if ee, ok := err.(*exec.ExitError); ok {
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
 		exit = ee.ExitCode()
 	} else if err != nil {
 		t.Fatalf("cannot run qbt-ai: %v", err)
@@ -551,4 +553,10 @@ func eventually(t *testing.T, what string, check func() bool) {
 		}
 		time.Sleep(300 * time.Millisecond)
 	}
+}
+
+// with returns a copy of base extended by extra, so that environments built
+// from the same base never share a backing array.
+func with(base []string, extra ...string) []string {
+	return append(append([]string{}, base...), extra...)
 }

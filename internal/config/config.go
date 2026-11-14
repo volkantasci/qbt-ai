@@ -166,14 +166,14 @@ func Save(path string, f *File) error {
 		return output.Errorf(output.CodeConfigError, "cannot write config file: %v", err).
 			WithHint("Pass --config with a writable path.")
 	}
-	defer os.Remove(tmp.Name())
+	defer func() { _ = os.Remove(tmp.Name()) }() // no-op once the file has been renamed into place
 	if err := tmp.Chmod(0o600); err != nil && runtime.GOOS != "windows" {
-		tmp.Close()
+		_ = tmp.Close()
 		return output.Errorf(output.CodeConfigError, "cannot set config file permissions: %v", err)
 	}
 	enc := toml.NewEncoder(tmp)
 	if err := enc.Encode(f); err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		return output.Errorf(output.CodeInternal, "cannot encode config: %v", err)
 	}
 	if err := tmp.Close(); err != nil {

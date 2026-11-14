@@ -525,7 +525,7 @@ approval.
 
 - **HTTP client: written for this project**, on `net/http`, in
   `internal/qbt`. `autobrr/go-qbittorrent` is MIT-licensed and actively
-  maintained, but it covers 97 of the 132 endpoints: the whole `search` scope
+  maintained, but it covers 95 of the 132 endpoints: the whole `search` scope
   is missing, as are API-key management, RSS rule import/export, the metadata
   endpoints, web-seed editing, and the 5.3 speed-limit endpoints. It also
   returns its own typed structs and wrapped errors, while this tool needs the

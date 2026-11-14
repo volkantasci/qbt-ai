@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -63,7 +64,8 @@ func RunContext(ctx context.Context, args []string, stdout, stderr io.Writer) in
 }
 
 func usageError(err error) error {
-	if _, ok := err.(*output.Error); ok {
+	var known *output.Error
+	if errors.As(err, &known) {
 		return err
 	}
 	return output.Errorf(output.CodeInvalidArgument, "%s", err.Error()).

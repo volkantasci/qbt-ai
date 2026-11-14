@@ -51,7 +51,7 @@ func TestAuthenticationModes(t *testing.T) {
 	base := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir(), "XDG_CONFIG_HOME=" + t.TempDir(), "QBT_AI_URL=" + env.url}
 
 	// Password login works on every version, and logs out again.
-	r := qEnv(t, append(base, "QBT_AI_USERNAME="+username, "QBT_AI_PASSWORD="+password), "--verbose", "status")
+	r := qEnv(t, with(base, "QBT_AI_USERNAME="+username, "QBT_AI_PASSWORD="+password), "--verbose", "status")
 	if doc := r.ok(); doc["auth_method"] != "password" {
 		t.Errorf("auth_method = %v", doc["auth_method"])
 	}
@@ -59,7 +59,7 @@ func TestAuthenticationModes(t *testing.T) {
 		t.Errorf("a password session must be opened and closed within the invocation:\n%s", r.stderr)
 	}
 
-	e := qEnv(t, append(base, "QBT_AI_USERNAME="+username, "QBT_AI_PASSWORD=wrong-password"), "status").fails("auth_failed", 5)
+	e := qEnv(t, with(base, "QBT_AI_USERNAME="+username, "QBT_AI_PASSWORD=wrong-password"), "status").fails("auth_failed", 5)
 	if strings.Contains(e["message"].(string)+e["hint"].(string), "wrong-password") {
 		t.Error("the rejected password is echoed in the error")
 	}
@@ -68,12 +68,12 @@ func TestAuthenticationModes(t *testing.T) {
 	qEnv(t, base, "status").fails("config_error", 3)
 
 	if env.apiKey != "" {
-		qEnv(t, append(base, "QBT_AI_API_KEY=qbt_0000000000000000000000000000"), "status").fails("auth_failed", 5)
+		qEnv(t, with(base, "QBT_AI_API_KEY=qbt_0000000000000000000000000000"), "status").fails("auth_failed", 5)
 		keyFile := filepath.Join(t.TempDir(), "key")
 		if err := os.WriteFile(keyFile, []byte(env.apiKey+"\n"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if doc := qEnv(t, append(base, "QBT_AI_API_KEY_FILE="+keyFile), "status").ok(); doc["auth_method"] != "api_key" {
+		if doc := qEnv(t, with(base, "QBT_AI_API_KEY_FILE="+keyFile), "status").ok(); doc["auth_method"] != "api_key" {
 			t.Errorf("api key from file: %v", doc)
 		}
 	}

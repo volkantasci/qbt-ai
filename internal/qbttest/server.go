@@ -191,7 +191,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 						continue
 					}
 					data, _ := io.ReadAll(f)
-					f.Close()
+					_ = f.Close()
 					call.Files[k] = append(call.Files[k], data)
 				}
 			}

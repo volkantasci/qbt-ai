@@ -57,7 +57,9 @@ func isolate(t *testing.T) {
 			os.Unsetenv(name)
 		}
 	}
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("APPDATA", dir) // where the config lives on Windows
 	t.Setenv("QBT_AI_TEST_ISOLATED", t.Name())
 }
 

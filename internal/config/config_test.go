@@ -18,6 +18,7 @@ func clearEnv(t *testing.T) string {
 	}
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv("APPDATA", dir) // where the config lives on Windows
 	return filepath.Join(dir, "qbt-ai", "config.toml")
 }
 
@@ -189,16 +190,17 @@ func TestIncompleteCredentials(t *testing.T) {
 }
 
 func TestNormalizeURL(t *testing.T) {
-	good := map[string]string{
-		"http://localhost:8080":            "http://localhost:8080",
-		"http://localhost:8080/":           "http://localhost:8080",
-		"http://localhost:8080/api/v2":     "http://localhost:8080",
-		"http://localhost:8080/api/v2/":    "http://localhost:8080",
-		"https://box.example/qbt/":         "https://box.example/qbt",
-		"https://box.example/qbt/api/v2":   "https://box.example/qbt",
-		" http://localhost:8080?x=1#frag ": "http://localhost:8080",
+	good := [][2]string{
+		{"http://localhost:8080", "http://localhost:8080"},
+		{"http://localhost:8080/", "http://localhost:8080"},
+		{"http://localhost:8080/api/v2", "http://localhost:8080"},
+		{"http://localhost:8080/api/v2/", "http://localhost:8080"},
+		{"https://box.example/qbt/", "https://box.example/qbt"},
+		{"https://box.example/qbt/api/v2", "https://box.example/qbt"},
+		{" http://localhost:8080?x=1#frag ", "http://localhost:8080"},
 	}
-	for in, want := range good {
+	for _, c := range good {
+		in, want := c[0], c[1]
 		got, err := NormalizeURL(in)
 		if err != nil || got != want {
 			t.Errorf("NormalizeURL(%q) = %q, %v; want %q", in, got, err, want)

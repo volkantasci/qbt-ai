@@ -3,6 +3,7 @@ package cli
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
@@ -81,12 +82,12 @@ var _ = cases("torrent show", contractCase{args: []string{hAlpha}}, contractCase
 
 func seedProfile(t *testing.T, s *qbttest.Server) []string {
 	t.Helper()
-	dir := os.Getenv("XDG_CONFIG_HOME") + "/qbt-ai"
+	dir := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "qbt-ai")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	content := "default_profile = \"other\"\n[profiles.home]\nurl = \"http://localhost:8080\"\n[profiles.other]\nurl = \"http://localhost:9090\"\n"
-	if err := os.WriteFile(dir+"/config.toml", []byte(content), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "config.toml"), []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	return nil

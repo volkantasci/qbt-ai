@@ -26,13 +26,6 @@ func withTracker(t *testing.T, s *qbttest.Server) []string {
 	return nil
 }
 
-func metadataReady(t *testing.T, s *qbttest.Server) []string {
-	s.Lock()
-	s.State["metadata_after"] = 1
-	s.Unlock()
-	return nil
-}
-
 const magnet9 = "magnet:?xt=urn:btih:9999999999999999999999999999999999999999&dn=nine"
 
 var _ = cases("torrent files list", contractCase{args: []string{hAlpha}}, contractCase{args: []string{hBeta, "--index", "1"}})

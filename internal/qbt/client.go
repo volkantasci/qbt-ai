@@ -209,7 +209,7 @@ func (c *Client) do(ctx context.Context, method, endpoint string, query url.Valu
 		c.logf("%s %s -> transport error after %s", method, endpoint, time.Since(start).Round(time.Millisecond))
 		return 0, nil, c.transportError(endpoint, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return 0, nil, c.transportError(endpoint, err)
@@ -253,7 +253,7 @@ func (c *Client) Download(ctx context.Context, endpoint string, query url.Values
 	if err != nil {
 		return 0, c.transportError(endpoint, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		data, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 		return 0, c.classify(endpoint, resp.StatusCode, data)
@@ -345,7 +345,7 @@ func (c *Client) classify(endpoint string, status int, body []byte) error {
 		e := output.Errorf(code, format, args...).
 			WithDetail("endpoint", endpoint).WithDetail("http_status", status)
 		if text != "" {
-			e.WithDetail("server_message", text)
+			e = e.WithDetail("server_message", text)
 		}
 		return e
 	}

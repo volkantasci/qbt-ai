@@ -1,0 +1,53 @@
+version: 2
+
+project_name: qbt-ai
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: qbt-ai
+    main: ./cmd/qbt-ai
+    binary: qbt-ai
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: qbt-ai
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - docs/coverage.md
+      - schema/qbt-ai.schema.json
+      - skill/**/*
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  github:
+    owner: volkantasci
+    name: qbt-ai

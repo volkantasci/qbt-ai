@@ -262,7 +262,7 @@ func TestAPIKeyManagement(t *testing.T) {
 	}
 	env.apiKey = newKey
 	base := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir(), "XDG_CONFIG_HOME=" + t.TempDir(), "QBT_AI_URL=" + env.url}
-	qEnv(t, append(base, "QBT_AI_API_KEY="+oldKey), "status").fails("auth_failed", 5)
+	qEnv(t, with(base, "QBT_AI_API_KEY="+oldKey), "status").fails("auth_failed", 5)
 	q(t, "status").ok()
 
 	// --save: the key goes into the profile and never onto stdout.
@@ -291,8 +291,8 @@ func TestAPIKeyManagement(t *testing.T) {
 	q(t, "app", "api-key", "delete").fails("confirmation_required", 10)
 	q(t, "app", "api-key", "delete", "--yes").ok()
 	dead := env.apiKey
-	pw := append(base, "QBT_AI_USERNAME="+username, "QBT_AI_PASSWORD="+password)
-	qEnv(t, append(base, "QBT_AI_API_KEY="+dead), "status").fails("auth_failed", 5)
+	pw := with(base, "QBT_AI_USERNAME="+username, "QBT_AI_PASSWORD="+password)
+	qEnv(t, with(base, "QBT_AI_API_KEY="+dead), "status").fails("auth_failed", 5)
 	restored := qEnv(t, pw, "app", "api-key", "rotate", "--reveal", "--yes").ok()
 	env.apiKey = restored["result"].(map[string]any)["api_key"].(string)
 	q(t, "status").ok()

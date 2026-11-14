@@ -74,7 +74,7 @@ func renderHuman(w io.Writer, doc any, columns []string) {
 	}
 	v, err := orderedDecode(data)
 	if err != nil {
-		w.Write(append(data, '\n'))
+		_, _ = w.Write(append(data, '\n'))
 		return
 	}
 	obj, ok := v.([]field)
@@ -120,7 +120,7 @@ func renderObject(w io.Writer, obj []field, columns []string, indent string) {
 			fmt.Fprintf(tw, "%s%s:\t%s\n", indent, f.key, formatScalar(f.key, val))
 		}
 	}
-	tw.Flush()
+	_ = tw.Flush()
 	for _, f := range nested {
 		fmt.Fprintf(w, "%s%s:\n", indent, f.key)
 		renderObject(w, f.val.([]field), nil, indent+"  ")
@@ -184,7 +184,7 @@ func renderTable(w io.Writer, rows []any, columns []string, indent string) {
 		}
 		fmt.Fprintln(tw, indent+strings.Join(cells, "\t"))
 	}
-	tw.Flush()
+	_ = tw.Flush()
 }
 
 func truncateCell(s string) string {
