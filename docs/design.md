@@ -44,6 +44,29 @@ as written.
 7. **One extra selector, `--name`** (case-insensitive substring), on top of the
    ones you listed. Agents are usually told "the Ubuntu torrent", not a hash.
 
+### Changes agreed after approval
+
+Three things changed during implementation. Each was raised and decided
+before it was built.
+
+1. **`torrent set` assigns a category with `--set-category`.** The draft wrote
+   `torrent set <sel> --category X`, but `--category` is the selector on every
+   targeting command. With a separate flag, `torrent set --category movies
+   --set-category archive --yes` moves a whole category.
+2. **`torrent peers add` takes peers with `--peer ip:port`** (repeatable)
+   instead of positionally, so that positional arguments are hashes on every
+   targeting command and the shared selectors work here too.
+3. **Password login stays stateless, and that has a cost.** qBittorrent keeps
+   two things per login session: what `sync/maindata` last sent (all versions)
+   and search jobs (before 5.3). An API key has one lasting session; a
+   password login made for one command does not. So with password login
+   `sync maindata --rid` and `sync peers --rid` always return full snapshots
+   (correct, not incremental, with the reason on stderr), and on servers older
+   than 5.3 `search start` fails with `unsupported` and points at `search
+   run`, which is a single invocation and works everywhere. The alternative,
+   caching the session cookie on disk, was rejected to keep "nothing is cached
+   on disk" true.
+
 ## 2. Command tree
 
 Nouns are singular and each operation has exactly one spelling; there are no
@@ -89,14 +112,14 @@ qbt-ai
 │   ├── move <sel> --to PATH
 │   ├── recheck | reannounce <sel>
 │   ├── rename <hash> <name>
-│   ├── set <sel> [--category ...] [--up-limit ...] [--auto-tmm ...] ...
+│   ├── set <sel> [--set-category ...] [--up-limit ...] [--auto-tmm ...] ...
 │   ├── queue top|bottom|up|down <sel>
 │   ├── tag add|remove|set <sel> --tags a,b
 │   ├── files list | set-priority | rename | download   <hash>
 │   ├── trackers list | add | edit | remove             <hash>
 │   ├── webseeds list | add | edit | remove             <hash>
-│   ├── peers list <hash> | add <sel> <ip:port>...
-│   ├── pieces <hash> [--hashes|--availability]
+│   ├── peers list <hash> | add <sel> --peer ip:port...
+│   ├── pieces <hash> [--states] [--hashes] [--availability]
 │   ├── export <hash> --output FILE
 │   ├── metadata fetch | parse | save
 │   └── ssl get | set <hash>
@@ -446,7 +469,9 @@ timeout = 30
 - The API key is sent as `Authorization: Bearer <key>`. If both an API key and
   a username are configured, the API key wins.
 - With a username and password the client logs in, runs the command, and logs
-  out, all within one invocation. Nothing is cached on disk.
+  out, all within one invocation. Nothing is cached on disk. The consequence
+  for session-bound server state is described under "Changes agreed after
+  approval" in section 1.
 - Missing URL or credentials is a `config_error`. The tool never prompts.
 - `config set` writes the file with mode `0600`. If an existing config file is
   readable by group or others, the tool warns on stderr.
@@ -464,26 +489,28 @@ timeout = 30
   "tool": "qbt-ai",
   "version": "0.1.0",
   "contract_version": 1,
+  "conventions": ["Every command writes exactly one JSON object to stdout. ...", "..."],
   "global_flags": [...],
   "selectors": [...],
-  "error_codes": [{"code": "not_found", "exit_code": 7, "description": "..."}],
+  "error_codes": [{"code": "not_found", "exit_code": 7, "description": "...", "action": "..."}],
+  "error_schema": {"$ref": "#/definitions/ErrorDocument"},
   "commands": [
     {
       "path": "torrent delete",
       "summary": "Remove torrents, optionally with their files",
-      "args": [{"name": "hash", "repeatable": true, "required": false}],
-      "flags": [{"name": "delete-files", "type": "bool", "default": false, "description": "..."}],
+      "args": [],
+      "flags": [{"name": "--delete-files", "type": "bool", "description": "..."}, {"name": "--yes", ...}, {"name": "--dry-run", ...}],
       "selectors": true,
       "mutating": true,
       "confirmation": "always",
-      "dry_run": true,
       "min_version": "5.0.0",
       "endpoints": ["torrents/info", "torrents/delete"],
-      "output": {"$ref": "#/definitions/MutationResult"},
+      "offline": false,
+      "output": {"$ref": "#/definitions/TorrentAction"},
       "examples": ["qbt-ai torrent delete 8c2127 --dry-run"]
     }
   ],
-  "definitions": {"MutationResult": {...}, "Torrent": {...}}
+  "definitions": {"TorrentAction": {...}, "Torrent": {...}}
 }
 ```
 
@@ -524,13 +551,19 @@ approval.
   skill/qbt-ai/        SKILL.md and references/
   ```
 - **Contract tests:** the output types generate the JSON Schemas. A test
-  compares the generated schemas with the committed files in `schema/` and
-  fails on any difference, so a struct change cannot alter the contract
-  silently. A second set validates each command's real output against the
-  committed schemas.
+  compares the generated schema document with the committed
+  `schema/qbt-ai.schema.json` and fails on any difference, so neither a struct
+  change nor a flag change can alter the contract silently. A second set
+  validates each command's real output against the committed schema, and a
+  third fails when a command has no such case.
+- **Defaults chosen during implementation:** `torrent list` returns at most 50
+  torrents unless `--limit` says otherwise (`total` always reports the real
+  count), `torrent pieces` returns counts unless the per-piece arrays are
+  asked for, and `wait` polls `torrents/info` for the selected hashes rather
+  than `sync/maindata`.
 - **Integration tests** run against `qbittorrentofficial/qbittorrent-nox` in a
-  container (Docker or Podman, whichever is available), on 5.0.x and the
-  latest 5.3.x in CI. Test torrents are generated by the tests from random
+  container (Docker or Podman, whichever is available), on 5.0, 5.1, 5.2, and
+  5.3 in CI. Test torrents are generated by the tests from random
   bytes; a "completed" torrent is produced by placing its data in the save
   path before adding it, so no tracker or outside peer is involved. RSS and
   search tests use a feed and a search plugin served by the test itself.

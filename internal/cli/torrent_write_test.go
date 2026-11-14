@@ -606,3 +606,13 @@ func TestWaitConditions(t *testing.T) {
 	run(t, srv, "wait", "--category", "linux", "--filter", "errored", "--until", "completed").fails(output.CodeNotFound)
 	run(t, srv, "wait", hBeta, "--until", "completed", "--interval", "0").fails(output.CodeInvalidArgument)
 }
+
+// Further invocations so that every endpoint a command declares is requested
+// by a tested invocation (see TestEndpointsAreActuallyCalled).
+var _ = cases("torrent set",
+	contractCase{args: []string{hBeta, "--auto-tmm", "false", "--force-start", "true", "--super-seeding", "true", "--first-last-piece", "true",
+		"--up-limit", "2048", "--comment", "note", "--save-path", "/downloads/x", "--download-path", "/downloads/incomplete",
+		"--seeding-time-limit", "3600", "--share-limit-action", "stop"}},
+)
+var _ = cases("torrent files rename", contractCase{args: []string{hAlpha, "--from", "alpha/sub", "--to", "alpha/dir", "--folder"}})
+var _ = cases("transfer limits set", contractCase{args: []string{"--up", "4096", "--dl", "8192", "--yes"}})
